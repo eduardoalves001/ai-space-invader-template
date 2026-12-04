@@ -13,7 +13,6 @@ O jogo usa o `ai-game-framework` e o servidor e visualizador do [template da dis
 - **Curso:** Master's in Computers and Telematics Engineering
 - **Unidade curricular:** FAA
 - **Ano letivo:** 2026/2027
-- **Data das experiências:** 28 de novembro de 2026
 - **Tema:** Space Invaders
 
 [Instalação e execução](#instalação-e-execução) · [Arquitetura](#agent-architecture) · [Resultados](#avaliação-principal) · [Experiências complementares](#experiências-complementares) · [Reprodução](#reproduzir-as-experiências)
