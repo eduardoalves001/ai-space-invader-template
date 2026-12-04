@@ -220,3 +220,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Regenerated output not included in the report
+/results/extended/logs/
+/results/figures/
+/results/comparison/figures/episode_diagnostic.png
+/results/comparison/figures/training_runs.png
+/results/evolutionary/figures/episode_diagnostic.png
+/results/evolutionary/figures/training_runs.png
+/results/reinforcement/figures/training_runs.png

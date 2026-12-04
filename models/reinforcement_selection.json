@@ -1,0 +1,74 @@
+{
+  "method": "tabular_q_learning",
+  "optimizer_seeds": [
+    42,
+    43,
+    44
+  ],
+  "selection_rule": "highest validation mean game score; ties fewer lives lost then more waves; no test seeds inspected",
+  "train_seed_range": [
+    0,
+    1000
+  ],
+  "validation_seeds": [
+    1000,
+    1001,
+    1002,
+    1003
+  ],
+  "runs": [
+    {
+      "seed": 42,
+      "path": "models/reinforcement_seed42.json",
+      "validation": {
+        "mean": 697.5,
+        "std": 230.84987907007158,
+        "waves": 3.5,
+        "lives_lost": 2.75
+      },
+      "selected_episode": 500,
+      "episodes": 1000,
+      "environment_steps": 1056572,
+      "validation_episode_evaluations": 44,
+      "states": 399,
+      "wall_seconds": 102.58293170001707
+    },
+    {
+      "seed": 43,
+      "path": "models/reinforcement_seed43.json",
+      "validation": {
+        "mean": 817.5,
+        "std": 88.8350531415762,
+        "waves": 4.25,
+        "lives_lost": 2
+      },
+      "selected_episode": 600,
+      "episodes": 1000,
+      "environment_steps": 1050395,
+      "validation_episode_evaluations": 44,
+      "states": 404,
+      "wall_seconds": 102.23291829999653
+    },
+    {
+      "seed": 44,
+      "path": "models/reinforcement_seed44.json",
+      "validation": {
+        "mean": 860.0,
+        "std": 342.15006454283576,
+        "waves": 4.25,
+        "lives_lost": 1.25
+      },
+      "selected_episode": 1000,
+      "episodes": 1000,
+      "environment_steps": 1023626,
+      "validation_episode_evaluations": 44,
+      "states": 415,
+      "wall_seconds": 98.89925240000593
+    }
+  ],
+  "selected_optimizer_seed": 44,
+  "selected_checkpoint": "models/reinforcement.json",
+  "total_training_episodes": 3000,
+  "total_training_environment_steps": 3130593,
+  "total_validation_episode_evaluations": 132
+}

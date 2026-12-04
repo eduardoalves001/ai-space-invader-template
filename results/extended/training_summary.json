@@ -1,0 +1,240 @@
+{
+  "runs": [
+    {
+      "condition": "reinforcement",
+      "seed": 42,
+      "checkpoint": "models\\extended\\reinforcement_seed42.json",
+      "selected_episode": 700,
+      "validation": {
+        "mean": 624.0,
+        "std": 212.8107634792742,
+        "waves": 3.35,
+        "lives_lost": 2.8
+      },
+      "environment_steps": 1056572,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 198.72357149998425
+    },
+    {
+      "condition": "reinforcement",
+      "seed": 43,
+      "checkpoint": "models\\extended\\reinforcement_seed43.json",
+      "selected_episode": 400,
+      "validation": {
+        "mean": 676.0,
+        "std": 188.7744407320128,
+        "waves": 3.7,
+        "lives_lost": 1.25
+      },
+      "environment_steps": 1050395,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 159.7427514999872
+    },
+    {
+      "condition": "reinforcement",
+      "seed": 44,
+      "checkpoint": "models\\extended\\reinforcement_seed44.json",
+      "selected_episode": 1000,
+      "validation": {
+        "mean": 976.0,
+        "std": 186.756244170957,
+        "waves": 4.65,
+        "lives_lost": 1.1
+      },
+      "environment_steps": 1023626,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 189.38988669999526
+    },
+    {
+      "condition": "no_shaping",
+      "seed": 42,
+      "checkpoint": "models\\extended\\no_shaping_seed42.json",
+      "selected_episode": 1000,
+      "validation": {
+        "mean": 860.5,
+        "std": 179.36950981878604,
+        "waves": 4.45,
+        "lives_lost": 1
+      },
+      "environment_steps": 1037551,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 155.9703479000018
+    },
+    {
+      "condition": "no_shaping",
+      "seed": 43,
+      "checkpoint": "models\\extended\\no_shaping_seed43.json",
+      "selected_episode": 1000,
+      "validation": {
+        "mean": 627.5,
+        "std": 113.41006174613943,
+        "waves": 3.4,
+        "lives_lost": 1.5
+      },
+      "environment_steps": 1045038,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 196.47950080002192
+    },
+    {
+      "condition": "no_shaping",
+      "seed": 44,
+      "checkpoint": "models\\extended\\no_shaping_seed44.json",
+      "selected_episode": 1000,
+      "validation": {
+        "mean": 816.0,
+        "std": 138.57925720076503,
+        "waves": 4.05,
+        "lives_lost": 0.9
+      },
+      "environment_steps": 1024051,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 190.59957839999697
+    },
+    {
+      "condition": "no_prediction",
+      "seed": 42,
+      "checkpoint": "models\\extended\\no_prediction_seed42.json",
+      "selected_episode": 700,
+      "validation": {
+        "mean": 669.5,
+        "std": 231.27734546711613,
+        "waves": 3.6,
+        "lives_lost": 2.45
+      },
+      "environment_steps": 1085677,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 147.22846659997595
+    },
+    {
+      "condition": "no_prediction",
+      "seed": 43,
+      "checkpoint": "models\\extended\\no_prediction_seed43.json",
+      "selected_episode": 900,
+      "validation": {
+        "mean": 813.0,
+        "std": 156.88077940706575,
+        "waves": 4.05,
+        "lives_lost": 1.55
+      },
+      "environment_steps": 1067628,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 204.77466989998356
+    },
+    {
+      "condition": "no_prediction",
+      "seed": 44,
+      "checkpoint": "models\\extended\\no_prediction_seed44.json",
+      "selected_episode": 700,
+      "validation": {
+        "mean": 668.5,
+        "std": 229.3302605873299,
+        "waves": 3.5,
+        "lives_lost": 2.6
+      },
+      "environment_steps": 1088270,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 208.34008990001166
+    },
+    {
+      "condition": "alpha_low",
+      "seed": 42,
+      "checkpoint": "models\\extended\\alpha_low_seed42.json",
+      "selected_episode": 800,
+      "validation": {
+        "mean": 999.5,
+        "std": 237.76315061311263,
+        "waves": 5.15,
+        "lives_lost": 1.5
+      },
+      "environment_steps": 1137888,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 156.91491459999816
+    },
+    {
+      "condition": "alpha_low",
+      "seed": 43,
+      "checkpoint": "models\\extended\\alpha_low_seed43.json",
+      "selected_episode": 600,
+      "validation": {
+        "mean": 999.0,
+        "std": 332.0732322529887,
+        "waves": 5,
+        "lives_lost": 2.65
+      },
+      "environment_steps": 1136682,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 195.71406329999445
+    },
+    {
+      "condition": "alpha_low",
+      "seed": 44,
+      "checkpoint": "models\\extended\\alpha_low_seed44.json",
+      "selected_episode": 900,
+      "validation": {
+        "mean": 870.5,
+        "std": 198.55994719877157,
+        "waves": 4.3,
+        "lives_lost": 0.35
+      },
+      "environment_steps": 1137157,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 194.4322237999877
+    },
+    {
+      "condition": "alpha_high",
+      "seed": 42,
+      "checkpoint": "models\\extended\\alpha_high_seed42.json",
+      "selected_episode": 400,
+      "validation": {
+        "mean": 640.5,
+        "std": 230.77615036859282,
+        "waves": 3.45,
+        "lives_lost": 2.7
+      },
+      "environment_steps": 984126,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 136.72359720000532
+    },
+    {
+      "condition": "alpha_high",
+      "seed": 43,
+      "checkpoint": "models\\extended\\alpha_high_seed43.json",
+      "selected_episode": 1000,
+      "validation": {
+        "mean": 784.5,
+        "std": 209.89909856630487,
+        "waves": 4.05,
+        "lives_lost": 2.25
+      },
+      "environment_steps": 982814,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 114.36649079999188
+    },
+    {
+      "condition": "alpha_high",
+      "seed": 44,
+      "checkpoint": "models\\extended\\alpha_high_seed44.json",
+      "selected_episode": 900,
+      "validation": {
+        "mean": 708.5,
+        "std": 274.65337005798875,
+        "waves": 3.8,
+        "lives_lost": 2.75
+      },
+      "environment_steps": 985883,
+      "validation_episode_evaluations": 220,
+      "wall_seconds": 109.59361670000362
+    }
+  ],
+  "validation_selected_training_seeds": {
+    "reinforcement": 44,
+    "no_shaping": 42,
+    "no_prediction": 43,
+    "alpha_low": 42,
+    "alpha_high": 43
+  },
+  "deployment_models_replaced": false,
+  "total_training_episodes": 15000,
+  "total_training_environment_steps": 15843358,
+  "total_validation_episode_evaluations": 3300
+}

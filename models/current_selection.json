@@ -1,0 +1,82 @@
+{
+  "method": "cross_entropy",
+  "optimizer_seeds": [
+    42,
+    43,
+    44
+  ],
+  "selection_rule": "highest validation mean score; ties fewer lives lost then more waves; no test seeds inspected",
+  "train_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "validation_seeds": [
+    1000,
+    1001,
+    1002,
+    1003
+  ],
+  "runs": [
+    {
+      "seed": 42,
+      "path": "models/current_seed42.json",
+      "validation": {
+        "mean": 1467.5,
+        "std": 17.07825127659933,
+        "waves": 7,
+        "lives_lost": 0
+      },
+      "train": {
+        "mean": 1483.3333333333333,
+        "std": 32.041639575194445,
+        "waves": 7,
+        "lives_lost": 0
+      },
+      "generation": 4,
+      "episode_evaluations": 218
+    },
+    {
+      "seed": 43,
+      "path": "models/current_seed43.json",
+      "validation": {
+        "mean": 1587.5,
+        "std": 35.93976442141304,
+        "waves": 7,
+        "lives_lost": 0
+      },
+      "train": {
+        "mean": 1530.0,
+        "std": 44.27188724235731,
+        "waves": 7,
+        "lives_lost": 0
+      },
+      "generation": 2,
+      "episode_evaluations": 218
+    },
+    {
+      "seed": 44,
+      "path": "models/current_seed44.json",
+      "validation": {
+        "mean": 1582.5,
+        "std": 60.207972893961475,
+        "waves": 7,
+        "lives_lost": 0
+      },
+      "train": {
+        "mean": 1550.0,
+        "std": 80.49844718999243,
+        "waves": 6.833333333333333,
+        "lives_lost": 0
+      },
+      "generation": 2,
+      "episode_evaluations": 218
+    }
+  ],
+  "selected_optimizer_seed": 43,
+  "selected_checkpoint": "models/current.json",
+  "total_episode_evaluations": 654
+}

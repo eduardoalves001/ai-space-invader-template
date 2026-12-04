@@ -1,0 +1,76 @@
+{
+  "episodes": 810,
+  "all_declared_episode_keys_verified": true,
+  "statistics_recomputed_exactly": true,
+  "statistics_sha256": "b443ccf53cb58dc544c7ad6269b87a8e8a831a642041af2bc08b1c00453cca38",
+  "protocol_sha256": "fbdc05b82f4211edf8524135141016d9eecfd06dbc615b853651ace384d0d1ff",
+  "checkpoints_unchanged_since_test_start": true,
+  "source_hashes_verified": true,
+  "replayed_episodes": [
+    {
+      "phase": "long_horizon",
+      "condition": "current",
+      "training_seed": 43,
+      "game_seed": 5000,
+      "trace_sha256": "8763529ea012338fae92770bf78b62d7d228b27548b20d38a40baa2dde51b1b9",
+      "matches": true
+    },
+    {
+      "phase": "long_horizon",
+      "condition": "evolutionary",
+      "training_seed": 44,
+      "game_seed": 5000,
+      "trace_sha256": "41d159a4d1ecdcd0f346164ba4ac5772cdfd9fe97858dc5cca1ad48ddcb7a428",
+      "matches": true
+    },
+    {
+      "phase": "long_horizon",
+      "condition": "reinforcement",
+      "training_seed": 44,
+      "game_seed": 5000,
+      "trace_sha256": "d2e56048c8acda81447e6b780fa2ccd439483fa8a28b05fc4a4f9fb81f9e71ab",
+      "matches": true
+    },
+    {
+      "phase": "rl_ablation",
+      "condition": "reinforcement",
+      "training_seed": 42,
+      "game_seed": 5000,
+      "trace_sha256": "7611cb2663b9c41465ab3f47b910f7bf0644a98bd3be0aa97c40424224d25bb8",
+      "matches": true
+    },
+    {
+      "phase": "rl_ablation",
+      "condition": "no_shaping",
+      "training_seed": 42,
+      "game_seed": 5000,
+      "trace_sha256": "3c5ca9c107c6cc1140619c60327175c2497b3fc7c646775256565134625627a6",
+      "matches": true
+    },
+    {
+      "phase": "rl_ablation",
+      "condition": "no_prediction",
+      "training_seed": 42,
+      "game_seed": 5000,
+      "trace_sha256": "4bd089bac48d8b7b0714d8cc9c28997ab4a9c6dc9edd729aa94e5b4c47918a91",
+      "matches": true
+    },
+    {
+      "phase": "rl_ablation",
+      "condition": "alpha_low",
+      "training_seed": 42,
+      "game_seed": 5000,
+      "trace_sha256": "4f73adb1bb823b72f15c8f8e170a5c464949407fb23da19b96306fd318440994",
+      "matches": true
+    },
+    {
+      "phase": "rl_ablation",
+      "condition": "alpha_high",
+      "training_seed": 42,
+      "game_seed": 5000,
+      "trace_sha256": "80967ff46d6acc775d34a6090f5a2ad75da2ad4270ed1e256b0dc74d3f725548",
+      "matches": true
+    }
+  ],
+  "deployment_models_replaced": false
+}

@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "parameters": {
+    "aim_tolerance": 0.6897183484035543,
+    "move_penalty": 0.05535624774521984,
+    "danger_horizon": 0.31854743232189187,
+    "dodge_margin": 0.10629270512292835,
+    "diver_priority": 2.9028494802347256,
+    "covered_weight": 0.2002655190512978,
+    "lead_scale": 0.8999733373775836,
+    "shoot_threshold": 0.41598014367914693,
+    "shot_bias": 0.10003681905554843
+  },
+  "training": {
+    "method": "real_coded_genetic_algorithm",
+    "optimizer_seed": 42,
+    "generations": 4,
+    "population": 8,
+    "elite_fraction": 0.25,
+    "fps": 30,
+    "seconds": 60.0,
+    "train_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "validation_seeds": [
+      1000,
+      1001,
+      1002,
+      1003
+    ],
+    "selection": "highest validation mean score; ties prefer fewer lives lost, then more waves",
+    "training_objective": "mean score; ties prefer fewer lives lost, then more waves",
+    "search_space": {
+      "aim_tolerance": [
+        0.25,
+        0.79
+      ],
+      "move_penalty": [
+        0.0,
+        0.3
+      ],
+      "danger_horizon": [
+        0.12,
+        0.6
+      ],
+      "dodge_margin": [
+        0.02,
+        0.45
+      ],
+      "diver_priority": [
+        0.5,
+        4.0
+      ],
+      "covered_weight": [
+        0.0,
+        0.6
+      ],
+      "lead_scale": [
+        0.5,
+        1.3
+      ],
+      "shoot_threshold": [
+        0.2,
+        0.85
+      ],
+      "shot_bias": [
+        0.0,
+        0.6
+      ]
+    },
+    "initial_std_normalized": 0.25,
+    "tournament_size": 3,
+    "crossover": "BLX-alpha",
+    "crossover_alpha": 0.5,
+    "mutation": "independent Gaussian",
+    "mutation_probability": 0.1111111111111111,
+    "mutation_sigma_normalized": 0.1,
+    "elitism": 2,
+    "course_reference": "Class 02, slides 56-57 (Merged.pdf pages 149-150)",
+    "controller": "Same nine-parameter predictive controller as the current agent; only optimizer differs",
+    "selected_generation": 3,
+    "episode_evaluations": 218
+  },
+  "baseline": {
+    "train": {
+      "mean": 1261.6666666666667,
+      "std": 60.80021929785013,
+      "waves": 6.166666666666667,
+      "lives_lost": 0
+    },
+    "validation": {
+      "mean": 1295.0,
+      "std": 68.55654600401044,
+      "waves": 6.25,
+      "lives_lost": 0
+    }
+  },
+  "selected": {
+    "train": {
+      "mean": 1383.3333333333333,
+      "std": 112.36844159579088,
+      "waves": 6.833333333333333,
+      "lives_lost": 0
+    },
+    "validation": {
+      "mean": 1342.5,
+      "std": 84.60693430998037,
+      "waves": 6.5,
+      "lives_lost": 0
+    }
+  },
+  "note": "Selected using validation only. Evaluate on separate untouched test seeds."
+}

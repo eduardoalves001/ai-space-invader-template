@@ -1,0 +1,94 @@
+{
+  "python": "3.11.3",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "packages": {
+    "numpy": "2.4.6",
+    "websockets": "17.4",
+    "ai-game-framework": "1.3.0"
+  },
+  "source_sha256": {
+    "server/logic.py": "8c6173e96342c2c58d4805c6c2e0e3ba1e507a2bd8708eee34f414da51c93931",
+    "agents/policies.py": "cc86e34f33b3f59fa45d56185a2e1c823c2f963db2f67ac01c5b58080f10a805",
+    "agents/experiments.py": "d35a24aeb6da0ce4741a6b1fb1b3f9d5172397dac25b04e42eb39944feda5746",
+    "agents/optimize.py": "a8fef068d7a72d858cf539c4671da95ae177cf49e3a8ad33f56e2402571ab5df"
+  },
+  "protocol": "fresh game; public get_state only; <=1 legal action then update(1/fps) per tick",
+  "method": "cross_entropy",
+  "optimizer_seed": 42,
+  "generations": 4,
+  "population": 8,
+  "elite_fraction": 0.25,
+  "fps": 30,
+  "seconds": 60.0,
+  "train_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "validation_seeds": [
+    1000,
+    1001,
+    1002,
+    1003
+  ],
+  "selection": "highest validation mean score; ties prefer fewer lives lost, then more waves",
+  "training_objective": "mean score; ties prefer fewer lives lost, then more waves",
+  "search_space": {
+    "aim_tolerance": [
+      0.25,
+      0.79
+    ],
+    "move_penalty": [
+      0.0,
+      0.3
+    ],
+    "danger_horizon": [
+      0.12,
+      0.6
+    ],
+    "dodge_margin": [
+      0.02,
+      0.45
+    ],
+    "diver_priority": [
+      0.5,
+      4.0
+    ],
+    "covered_weight": [
+      0.0,
+      0.6
+    ],
+    "lead_scale": [
+      0.5,
+      1.3
+    ],
+    "shoot_threshold": [
+      0.2,
+      0.85
+    ],
+    "shot_bias": [
+      0.0,
+      0.6
+    ]
+  },
+  "initial_std_normalized": 0.25,
+  "minimum_std_normalized": 0.025,
+  "update_smoothing": 0.6,
+  "maintenance": {
+    "date": "2026-11-27",
+    "description": "Consolidated the policy, live adapters, training, and evaluation in agents/agent.py; plots are in agents/plots.py. Original source_sha256 values describe the historical run and old file layout. The trained checkpoint and gameplay logic are unchanged; the new source reproduced every recorded trajectory and gameplay metric.",
+    "source_sha256": {
+      "server/logic.py": "8c6173e96342c2c58d4805c6c2e0e3ba1e507a2bd8708eee34f414da51c93931",
+      "agents/agent.py": "56d891d6e97ffbdedbf104cdd127704ae612d24bb5b46febf668705af8d89661"
+    },
+    "replay_verification": {
+      "episodes": 180,
+      "trajectory_hashes_matched": 180,
+      "recorded_gameplay_metrics_matched": true,
+      "episodes_csv_sha256": "7fa4fc2459e397bf54c64d5756d91cf1d4d62ac0687e559d5e34fdade266eba4"
+    }
+  }
+}

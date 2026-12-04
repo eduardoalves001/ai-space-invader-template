@@ -1,0 +1,20 @@
+{
+  ".github/workflows/docs.yml": "e71c8693ea2e48012e369d16937c680ff798aeab24c0b1967d188d44cb713286",
+  ".gitignore": "3eb1d8918bef4774042438071cfb55a87a43558921d9fe63adc06cc971f82f56",
+  "LICENSE": "8c925895e15a149445a3017a076124496486615707c1af20b2a400fe6c96f414",
+  "agents/__init__.py": "8b7ad4902d0b6ab4a038ef2516beeca50df2732351f84d75d62cb15bb013faa3",
+  "agents/base_agent.py": "ff48f8d7bcf9c0a7c0ea51ebd774520dcda9b3a050b23676783e6f10a21dd8f4",
+  "agents/dummy_agent.py": "a7330183659d37286c616ca8acd7b547112fa4a7402b25730831c50c919541d8",
+  "agents/manual_agent.py": "a0a4deb3506b78056575e5dbd7cd1eb3a0c51c8eea1c72a859d54dfa643e7de0",
+  "assets/logo.svg": "7cf0038dd3cad82de96213d92027954fd065df78234e000000067b8f7b665c72",
+  "server/__init__.py": "2df7956c7abfde14741cfeb1a495463513a693c7dcc356d757a04127eb70eb5c",
+  "server/logic.py": "8c6173e96342c2c58d4805c6c2e0e3ba1e507a2bd8708eee34f414da51c93931",
+  "server/server.py": "4736f0baf2d81eca1d2c994b80befb0ed62dc19425ce70502018b88f2144b1e8",
+  "server/viewer/favicon.svg": "7cf0038dd3cad82de96213d92027954fd065df78234e000000067b8f7b665c72",
+  "server/viewer/index.html": "170ba85578e2e5e26f0dc82db69c6c37bb371e95f11fa7e48332d6a6c312cefe",
+  "server/viewer/script.js": "5e73435b868b59ef15420604979764740633bcf74f2855780fd601184f86758c",
+  "server/viewer/styles.css": "945e0ff0cfcc383794771c2dc1e58e88d48438d4d7e8d2fca3255ca4d07752b5",
+  "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tests/test_logic.py": "cf480c0a1635cba46deaacd79dfe5b9b7966b4c348766d7e82c5f5f1040be27a",
+  "tests/test_server.py": "5b0951bde7401958445f2e9712cfefbfacf768ec9d14bba69eb487f22b77f48e"
+}

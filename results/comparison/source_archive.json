@@ -1,0 +1,21 @@
+{
+  "purpose": "Exact original sources used for the frozen 60-second comparison; archived before adding research controls. Files are text snapshots, not additional agent modules.",
+  "sources": {
+    "agents/agent.py": {
+      "archive": "results/comparison/sources/agents_agent.py.txt",
+      "sha256": "75702372744450f9c206427d33ef004d74a9a09399ff3f83f66241affb87160f"
+    },
+    "agents/evolutionary_agent.py": {
+      "archive": "results/comparison/sources/agents_evolutionary_agent.py.txt",
+      "sha256": "1fa9e37e89890425bcb10a316add15a2b5c29287d9373a448811e5f895a8217d"
+    },
+    "agents/reinforcement_agent.py": {
+      "archive": "results/comparison/sources/agents_reinforcement_agent.py.txt",
+      "sha256": "f9569de836b35b414f2c9ae10f997ba7b2be31e031414a19c4f1e55cc7d1e6fb"
+    },
+    "server/logic.py": {
+      "archive": "results/comparison/sources/server_logic.py.txt",
+      "sha256": "8c6173e96342c2c58d4805c6c2e0e3ba1e507a2bd8708eee34f414da51c93931"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "purpose": "Compatibility of research-control additions with all published original policies; no new training/test selection",
+  "checks": [
+    {
+      "agent": "dummy",
+      "game_seed": 4000,
+      "trace_sha256": "99e869e335e3dce11714e8ba3b60bd1b29e05c6840ce3350975dd6a0397b0094",
+      "matches": true
+    },
+    {
+      "agent": "scripted",
+      "game_seed": 4000,
+      "trace_sha256": "0c371e99745968f8ea6d1df358c890d2dfce01912d614527a8d05d02ccf9b176",
+      "matches": true
+    },
+    {
+      "agent": "current",
+      "game_seed": 4000,
+      "trace_sha256": "b300e74ec0c972efa15d1b82d31f69a9e3f86e56b13610cd8f8714d169592712",
+      "matches": true
+    },
+    {
+      "agent": "evolutionary",
+      "game_seed": 4000,
+      "trace_sha256": "3e777217bda558bc03de6e81bc10377b8b982000994ef7975d55252ff97358eb",
+      "matches": true
+    },
+    {
+      "agent": "reinforcement",
+      "game_seed": 4000,
+      "trace_sha256": "84584358c68e6ea1e2bfdb4331409c5bed83a0801aa2dd84d58485938e023a00",
+      "matches": true
+    },
+    {
+      "agent": "current",
+      "game_seed": 4029,
+      "trace_sha256": "f01f69007778efac0070604bc2f4336027cb3135ee9854e29ea6256c88c1fb80",
+      "matches": true
+    },
+    {
+      "agent": "evolutionary",
+      "game_seed": 4029,
+      "trace_sha256": "5b85d3c4dc2adbef48dc4eb4c4c48030fac9575a298c7492af3e97e31a8e496d",
+      "matches": true
+    },
+    {
+      "agent": "reinforcement",
+      "game_seed": 4029,
+      "trace_sha256": "e9f846229d1e889263cbdbb3b9d0e5aa2118aaa2f4b5bebe846d6254cf461162",
+      "matches": true
+    }
+  ],
+  "current_source_sha256": {
+    "agents/agent.py": "5bf2a3d8d5876a30dac7f5ec7dd6e89cda5e667a4241c84621baca24553252e2",
+    "agents/evolutionary_agent.py": "1fa9e37e89890425bcb10a316add15a2b5c29287d9373a448811e5f895a8217d",
+    "agents/reinforcement_agent.py": "aa8988e5a6431757ba41784ee60bd27da7c5656613b2d91c2793d5dee92a2574",
+    "server/logic.py": "8c6173e96342c2c58d4805c6c2e0e3ba1e507a2bd8708eee34f414da51c93931"
+  }
+}

@@ -1,0 +1,801 @@
+{
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261128,
+    "method": "paired percentile bootstrap; RL crosses matched training and game seeds",
+    "caution": "conditional selected-policy CIs; RL uses only three training seeds and four exploratory contrasts, without multiplicity correction"
+  },
+  "conditions": [
+    {
+      "phase": "long_horizon",
+      "condition": "current",
+      "training_seeds": [
+        43
+      ],
+      "episodes": 30,
+      "metrics": {
+        "score": {
+          "mean": 4566.666666666667,
+          "training_means": [
+            4566.666666666667
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            125.3500844760821
+          ]
+        },
+        "waves_cleared": {
+          "mean": 20.533333333333335,
+          "training_means": [
+            20.533333333333335
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            0.5074162634049248
+          ]
+        },
+        "lives_lost": {
+          "mean": 0.0,
+          "training_means": [
+            0.0
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            0.0
+          ]
+        },
+        "simulated_seconds": {
+          "mean": 180.0,
+          "training_means": [
+            180.0
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            0.0
+          ]
+        }
+      },
+      "reached_limit_rate": 1
+    },
+    {
+      "phase": "long_horizon",
+      "condition": "evolutionary",
+      "training_seeds": [
+        44
+      ],
+      "episodes": 30,
+      "metrics": {
+        "score": {
+          "mean": 4598.333333333333,
+          "training_means": [
+            4598.333333333333
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            109.92421631894099
+          ]
+        },
+        "waves_cleared": {
+          "mean": 20.9,
+          "training_means": [
+            20.9
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            0.30512857662936466
+          ]
+        },
+        "lives_lost": {
+          "mean": 0.0,
+          "training_means": [
+            0.0
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            0.0
+          ]
+        },
+        "simulated_seconds": {
+          "mean": 180.0,
+          "training_means": [
+            180.0
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            0.0
+          ]
+        }
+      },
+      "reached_limit_rate": 1
+    },
+    {
+      "phase": "long_horizon",
+      "condition": "reinforcement",
+      "training_seeds": [
+        44
+      ],
+      "episodes": 30,
+      "metrics": {
+        "score": {
+          "mean": 2623.0,
+          "training_means": [
+            2623.0
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            1002.6315375051794
+          ]
+        },
+        "waves_cleared": {
+          "mean": 12.3,
+          "training_means": [
+            12.3
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            4.332316414718734
+          ]
+        },
+        "lives_lost": {
+          "mean": 2.3,
+          "training_means": [
+            2.3
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            0.7943767889097847
+          ]
+        },
+        "simulated_seconds": {
+          "mean": 143.08666666666667,
+          "training_means": [
+            143.08666666666667
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            48.269058809077436
+          ]
+        }
+      },
+      "reached_limit_rate": 0.5
+    },
+    {
+      "phase": "replicas",
+      "condition": "current",
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "episodes": 90,
+      "metrics": {
+        "score": {
+          "mean": 1522.3333333333333,
+          "training_means": [
+            1464.0,
+            1546.3333333333333,
+            1556.6666666666667
+          ],
+          "std_between_training_means": 50.781667733324575,
+          "game_std_per_training_run": [
+            71.99616848042727,
+            42.627766030858446,
+            73.73453471200183
+          ]
+        },
+        "waves_cleared": {
+          "mean": 6.933333333333334,
+          "training_means": [
+            6.9,
+            7.0,
+            6.9
+          ],
+          "std_between_training_means": 0.05773502691896237,
+          "game_std_per_training_run": [
+            0.30512857662936466,
+            0.0,
+            0.30512857662936466
+          ]
+        },
+        "lives_lost": {
+          "mean": 0.0,
+          "training_means": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "simulated_seconds": {
+          "mean": 60.0,
+          "training_means": [
+            60.0,
+            60.0,
+            60.0
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "reached_limit_rate": 1
+    },
+    {
+      "phase": "replicas",
+      "condition": "evolutionary",
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "episodes": 90,
+      "metrics": {
+        "score": {
+          "mean": 1468.888888888889,
+          "training_means": [
+            1323.3333333333333,
+            1526.3333333333333,
+            1557.0
+          ],
+          "std_between_training_means": 126.98395932528616,
+          "game_std_per_training_run": [
+            111.48939437216109,
+            75.4061798132155,
+            47.71683719321869
+          ]
+        },
+        "waves_cleared": {
+          "mean": 6.833333333333333,
+          "training_means": [
+            6.6,
+            6.9,
+            7.0
+          ],
+          "std_between_training_means": 0.20816659994661352,
+          "game_std_per_training_run": [
+            0.49827287912243984,
+            0.30512857662936466,
+            0.0
+          ]
+        },
+        "lives_lost": {
+          "mean": 0.0,
+          "training_means": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "simulated_seconds": {
+          "mean": 60.0,
+          "training_means": [
+            60.0,
+            60.0,
+            60.0
+          ],
+          "std_between_training_means": 0.0,
+          "game_std_per_training_run": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "reached_limit_rate": 1
+    },
+    {
+      "phase": "replicas",
+      "condition": "reinforcement",
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "episodes": 90,
+      "metrics": {
+        "score": {
+          "mean": 765.4444444444445,
+          "training_means": [
+            554.6666666666666,
+            677.0,
+            1064.6666666666667
+          ],
+          "std_between_training_means": 266.2551686161507,
+          "game_std_per_training_run": [
+            228.3483928249707,
+            188.5726787538794,
+            141.3904677402833
+          ]
+        },
+        "waves_cleared": {
+          "mean": 3.8555555555555556,
+          "training_means": [
+            3.1333333333333333,
+            3.566666666666667,
+            4.866666666666666
+          ],
+          "std_between_training_means": 0.902055266435324,
+          "game_std_per_training_run": [
+            1.1058881072455415,
+            0.8583598366625749,
+            0.43417248545530474
+          ]
+        },
+        "lives_lost": {
+          "mean": 1.911111111111111,
+          "training_means": [
+            2.933333333333333,
+            2.066666666666667,
+            0.7333333333333333
+          ],
+          "std_between_training_means": 1.1082184568703717,
+          "game_std_per_training_run": [
+            0.2537081317024624,
+            1.1426929274467317,
+            0.9444331755018487
+          ]
+        },
+        "simulated_seconds": {
+          "mean": 51.31,
+          "training_means": [
+            41.223333333333336,
+            53.51111111111111,
+            59.19555555555556
+          ],
+          "std_between_training_means": 9.186068826969846,
+          "game_std_per_training_run": [
+            12.035522614232468,
+            8.72356360332471,
+            3.070521481953294
+          ]
+        }
+      },
+      "reached_limit_rate": 0.4888888888888889
+    },
+    {
+      "phase": "rl_ablation",
+      "condition": "alpha_high",
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "episodes": 90,
+      "metrics": {
+        "score": {
+          "mean": 725.7777777777777,
+          "training_means": [
+            642.0,
+            744.6666666666666,
+            790.6666666666666
+          ],
+          "std_between_training_means": 76.11200323889152,
+          "game_std_per_training_run": [
+            280.7797025771456,
+            216.1853185441208,
+            216.18850863162874
+          ]
+        },
+        "waves_cleared": {
+          "mean": 3.8555555555555556,
+          "training_means": [
+            3.466666666666667,
+            3.966666666666667,
+            4.133333333333334
+          ],
+          "std_between_training_means": 0.3469443332443556,
+          "game_std_per_training_run": [
+            1.1957780134587124,
+            0.9643054793328016,
+            0.9732042112432566
+          ]
+        },
+        "lives_lost": {
+          "mean": 2.533333333333333,
+          "training_means": [
+            2.7333333333333334,
+            2.3,
+            2.566666666666667
+          ],
+          "std_between_training_means": 0.21858128414340017,
+          "game_std_per_training_run": [
+            0.5832922809856746,
+            0.8769067893689609,
+            0.6260623155792926
+          ]
+        },
+        "simulated_seconds": {
+          "mean": 48.67296296296296,
+          "training_means": [
+            42.53666666666667,
+            52.97666666666667,
+            50.50555555555555
+          ],
+          "std_between_training_means": 5.455932249196183,
+          "game_std_per_training_run": [
+            11.711596080749228,
+            9.777490569623705,
+            10.431073102954587
+          ]
+        }
+      },
+      "reached_limit_rate": 0.34444444444444444
+    },
+    {
+      "phase": "rl_ablation",
+      "condition": "alpha_low",
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "episodes": 90,
+      "metrics": {
+        "score": {
+          "mean": 927.1111111111111,
+          "training_means": [
+            990.3333333333334,
+            888.6666666666666,
+            902.3333333333334
+          ],
+          "std_between_training_means": 55.176820146520626,
+          "game_std_per_training_run": [
+            254.91693485949676,
+            331.8987520452516,
+            200.82044361745804
+          ]
+        },
+        "waves_cleared": {
+          "mean": 4.633333333333334,
+          "training_means": [
+            5.0,
+            4.466666666666667,
+            4.433333333333334
+          ],
+          "std_between_training_means": 0.3179797338056484,
+          "game_std_per_training_run": [
+            1.0170952554312156,
+            1.3829836145670416,
+            0.8172001541568766
+          ]
+        },
+        "lives_lost": {
+          "mean": 1.5,
+          "training_means": [
+            1.4,
+            2.6333333333333333,
+            0.4666666666666667
+          ],
+          "std_between_training_means": 1.0867893591267404,
+          "game_std_per_training_run": [
+            1.1017227888394956,
+            0.6686751354593717,
+            0.6814453874610599
+          ]
+        },
+        "simulated_seconds": {
+          "mean": 53.57,
+          "training_means": [
+            56.21888888888889,
+            44.49111111111111,
+            60.0
+          ],
+          "std_between_training_means": 8.086647506923656,
+          "game_std_per_training_run": [
+            8.452543580232778,
+            12.573952683193246,
+            0.0
+          ]
+        }
+      },
+      "reached_limit_rate": 0.6777777777777778
+    },
+    {
+      "phase": "rl_ablation",
+      "condition": "no_prediction",
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "episodes": 90,
+      "metrics": {
+        "score": {
+          "mean": 701.0,
+          "training_means": [
+            659.0,
+            842.3333333333334,
+            601.6666666666666
+          ],
+          "std_between_training_means": 125.71042562616324,
+          "game_std_per_training_run": [
+            231.16421987782655,
+            229.47741731480085,
+            205.27665660548556
+          ]
+        },
+        "waves_cleared": {
+          "mean": 3.6444444444444444,
+          "training_means": [
+            3.533333333333333,
+            4.2,
+            3.2
+          ],
+          "std_between_training_means": 0.5091750772173156,
+          "game_std_per_training_run": [
+            1.0742546199601597,
+            0.9247553264475439,
+            0.8866830868758714
+          ]
+        },
+        "lives_lost": {
+          "mean": 2.3555555555555556,
+          "training_means": [
+            2.7333333333333334,
+            1.7333333333333334,
+            2.6
+          ],
+          "std_between_training_means": 0.5429685210164719,
+          "game_std_per_training_run": [
+            0.5832922809856746,
+            1.0148325268098497,
+            0.6746646676632054
+          ]
+        },
+        "simulated_seconds": {
+          "mean": 49.565555555555555,
+          "training_means": [
+            46.13777777777778,
+            57.458888888888886,
+            45.1
+          ],
+          "std_between_training_means": 6.85549261631472,
+          "game_std_per_training_run": [
+            11.940907290574469,
+            6.851325812536393,
+            13.414754272214905
+          ]
+        }
+      },
+      "reached_limit_rate": 0.4222222222222222
+    },
+    {
+      "phase": "rl_ablation",
+      "condition": "no_shaping",
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "episodes": 90,
+      "metrics": {
+        "score": {
+          "mean": 740.6666666666667,
+          "training_means": [
+            729.3333333333334,
+            638.3333333333334,
+            854.3333333333334
+          ],
+          "std_between_training_means": 108.44507058107037,
+          "game_std_per_training_run": [
+            224.59055977540527,
+            151.38631408404797,
+            89.50759294832086
+          ]
+        },
+        "waves_cleared": {
+          "mean": 3.888888888888889,
+          "training_means": [
+            3.966666666666667,
+            3.466666666666667,
+            4.233333333333333
+          ],
+          "std_between_training_means": 0.38920621973637765,
+          "game_std_per_training_run": [
+            1.0333518722845685,
+            0.6814453874610599,
+            0.4301830671520763
+          ]
+        },
+        "lives_lost": {
+          "mean": 1.4777777777777779,
+          "training_means": [
+            1.6666666666666667,
+            1.9,
+            0.8666666666666667
+          ],
+          "std_between_training_means": 0.5419443732558754,
+          "game_std_per_training_run": [
+            1.0613372610104648,
+            0.8847364696279085,
+            0.7302967433402214
+          ]
+        },
+        "simulated_seconds": {
+          "mean": 56.931111111111115,
+          "training_means": [
+            54.41555555555556,
+            56.37777777777778,
+            60.0
+          ],
+          "std_between_training_means": 2.833043993940958,
+          "game_std_per_training_run": [
+            10.640963044212747,
+            7.60255720909069,
+            0.0
+          ]
+        }
+      },
+      "reached_limit_rate": 0.8222222222222222
+    },
+    {
+      "phase": "rl_ablation",
+      "condition": "reinforcement",
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "episodes": 90,
+      "metrics": {
+        "score": {
+          "mean": 820.1111111111111,
+          "training_means": [
+            578.0,
+            817.6666666666666,
+            1064.6666666666667
+          ],
+          "std_between_training_means": 243.34254168269183,
+          "game_std_per_training_run": [
+            266.0878776282183,
+            168.4346457385103,
+            141.3904677402833
+          ]
+        },
+        "waves_cleared": {
+          "mean": 4.0777777777777775,
+          "training_means": [
+            3.1666666666666665,
+            4.2,
+            4.866666666666666
+          ],
+          "std_between_training_means": 0.8565650609870237,
+          "game_std_per_training_run": [
+            1.2340942045675145,
+            0.6643638388299198,
+            0.43417248545530474
+          ]
+        },
+        "lives_lost": {
+          "mean": 1.4,
+          "training_means": [
+            2.8,
+            0.6666666666666666,
+            0.7333333333333333
+          ],
+          "std_between_training_means": 1.2128936932440166,
+          "game_std_per_training_run": [
+            0.5508613944197478,
+            0.8441822541139559,
+            0.9444331755018487
+          ]
+        },
+        "simulated_seconds": {
+          "mean": 53.84703703703704,
+          "training_means": [
+            42.39666666666667,
+            59.94888888888889,
+            59.19555555555556
+          ],
+          "std_between_training_means": 9.923462802458099,
+          "game_std_per_training_run": [
+            13.13850574964038,
+            0.27994708494708453,
+            3.070521481953294
+          ]
+        }
+      },
+      "reached_limit_rate": 0.6777777777777778
+    }
+  ],
+  "selected_policy_differences": [
+    {
+      "phase": "replicas",
+      "seconds_limit": 60.0,
+      "comparison": "evolutionary-current",
+      "mean": 10.666666666666666,
+      "ci95": [
+        -9.674999999999992,
+        31.333333333333332
+      ],
+      "n_game_seeds": 30
+    },
+    {
+      "phase": "long_horizon",
+      "seconds_limit": 180.0,
+      "comparison": "evolutionary-current",
+      "mean": 31.666666666666668,
+      "ci95": [
+        -25.666666666666668,
+        87.0
+      ],
+      "n_game_seeds": 30
+    }
+  ],
+  "rl_paired_differences": [
+    {
+      "condition": "no_shaping",
+      "reference": "reinforcement",
+      "mean": -79.44444444444444,
+      "ci95": [
+        -230.88888888888889,
+        127.5583333333333
+      ],
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "n_game_seeds": 30
+    },
+    {
+      "condition": "no_prediction",
+      "reference": "reinforcement",
+      "mean": -119.11111111111111,
+      "ci95": [
+        -436.675,
+        121.44444444444444
+      ],
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "n_game_seeds": 30
+    },
+    {
+      "condition": "alpha_low",
+      "reference": "reinforcement",
+      "mean": 107.0,
+      "ci95": [
+        -154.66666666666666,
+        386.3333333333333
+      ],
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "n_game_seeds": 30
+    },
+    {
+      "condition": "alpha_high",
+      "reference": "reinforcement",
+      "mean": -94.33333333333333,
+      "ci95": [
+        -272.6694444444445,
+        79.77777777777777
+      ],
+      "training_seeds": [
+        42,
+        43,
+        44
+      ],
+      "n_game_seeds": 30
+    }
+  ]
+}

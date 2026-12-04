@@ -1,0 +1,85 @@
+{
+  "method": "real_coded_genetic_algorithm",
+  "optimizer_seeds": [
+    42,
+    43,
+    44
+  ],
+  "selection_rule": "highest validation mean score; ties fewer lives lost then more waves; no test seeds inspected",
+  "train_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "validation_seeds": [
+    1000,
+    1001,
+    1002,
+    1003
+  ],
+  "runs": [
+    {
+      "seed": 42,
+      "path": "models\\evolutionary_seed42.json",
+      "validation": {
+        "mean": 1342.5,
+        "std": 84.60693430998037,
+        "waves": 6.5,
+        "lives_lost": 0
+      },
+      "train": {
+        "mean": 1383.3333333333333,
+        "std": 112.36844159579088,
+        "waves": 6.833333333333333,
+        "lives_lost": 0
+      },
+      "generation": 3,
+      "episode_evaluations": 218,
+      "wall_seconds": 235.4525059000007
+    },
+    {
+      "seed": 43,
+      "path": "models\\evolutionary_seed43.json",
+      "validation": {
+        "mean": 1542.5,
+        "std": 45.73474244670748,
+        "waves": 7,
+        "lives_lost": 0
+      },
+      "train": {
+        "mean": 1516.6666666666667,
+        "std": 91.14091653404999,
+        "waves": 6.833333333333333,
+        "lives_lost": 0
+      },
+      "generation": 2,
+      "episode_evaluations": 218,
+      "wall_seconds": 250.0011107000173
+    },
+    {
+      "seed": 44,
+      "path": "models\\evolutionary_seed44.json",
+      "validation": {
+        "mean": 1580.0,
+        "std": 42.42640687119285,
+        "waves": 7,
+        "lives_lost": 0
+      },
+      "train": {
+        "mean": 1561.6666666666667,
+        "std": 70.82843120291926,
+        "waves": 7,
+        "lives_lost": 0
+      },
+      "generation": 3,
+      "episode_evaluations": 218,
+      "wall_seconds": 251.97367090001353
+    }
+  ],
+  "selected_optimizer_seed": 44,
+  "selected_checkpoint": "models/evolutionary.json",
+  "total_episode_evaluations": 654
+}

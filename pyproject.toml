@@ -20,6 +20,10 @@ classifiers = [
     "Environment :: Console",
 ]
 
+[project.optional-dependencies]
+evaluation = ["matplotlib>=3.8"]
+tools = ["gnumake==4.4.1; sys_platform == 'win32'"]
+
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"

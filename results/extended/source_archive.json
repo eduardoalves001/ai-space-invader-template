@@ -1,0 +1,21 @@
+{
+  "purpose": "Sources used by the completed extended study, before renaming the CEM module.",
+  "sources": {
+    "server/logic.py": {
+      "archive": "results/extended/sources/server_logic.py.txt",
+      "sha256": "8c6173e96342c2c58d4805c6c2e0e3ba1e507a2bd8708eee34f414da51c93931"
+    },
+    "agents/agent.py": {
+      "archive": "results/extended/sources/agents_agent.py.txt",
+      "sha256": "5bf2a3d8d5876a30dac7f5ec7dd6e89cda5e667a4241c84621baca24553252e2"
+    },
+    "agents/evolutionary_agent.py": {
+      "archive": "results/extended/sources/agents_evolutionary_agent.py.txt",
+      "sha256": "1fa9e37e89890425bcb10a316add15a2b5c29287d9373a448811e5f895a8217d"
+    },
+    "agents/reinforcement_agent.py": {
+      "archive": "results/extended/sources/agents_reinforcement_agent.py.txt",
+      "sha256": "aa8988e5a6431757ba41784ee60bd27da7c5656613b2d91c2793d5dee92a2574"
+    }
+  }
+}
