@@ -1,6 +1,6 @@
 # <img src="assets/logo.svg" alt="logo" width="128" height="128" align="middle"> Space Invaders
 
-Projeto de FAA: comparação de três agentes para o Space Invaders usando Cross-Entropy Method (CEM), algoritmo genético (GA) e Q-learning.
+Projeto de FAA: comparação de três agentes para o Space Invaders usando Cross-Entropy Method (CEM), algoritmo genético (GA) e Q-learning (RL).
 
 O jogo usa o `ai-game-framework` e o servidor e visualizador do [template da disciplina](https://detiuaveiro.github.io/ai-space-invader-template/).
 
