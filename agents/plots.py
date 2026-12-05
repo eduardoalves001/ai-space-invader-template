@@ -15,9 +15,9 @@ import csv
 import json
 import math
 import statistics
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
-
+from typing import Any
 
 COLORS = ("#5e81ac", "#d08770", "#a3be8c", "#b48ead", "#88c0d0", "#bf616a")
 
@@ -83,7 +83,9 @@ def plot_learning(plt: Any, rows: list[dict[str, str]], output: Path) -> None:
     x_column = "evaluations" if "evaluations" in rows[0] else "generation"
     x = [number(row, x_column) for row in rows]
     figure, axis = plt.subplots(figsize=(8.5, 4.7))
-    for prefix, label, color in (("train", "Training candidate", COLORS[0]), ("validation", "Validation candidate", COLORS[1])):
+    for prefix, label, color in (
+        ("train", "Training candidate", COLORS[0]), ("validation", "Validation candidate", COLORS[1]),
+    ):
         means = [number(row, f"{prefix}_mean") for row in rows]
         axis.plot(x, means, marker="o", markersize=4, label=label, color=color)
         if f"{prefix}_std" in rows[0]:
@@ -108,7 +110,9 @@ def plot_training_runs(plt: Any, paths: list[Path], output: Path) -> None:
     series = []
     for path in paths:
         rows = read_csv(path, ("best_validation_mean",))
-        column = next((name for name in ("evaluations", "environment_steps", "episode", "generation") if name in rows[0]), None)
+        column = next(
+            (name for name in ("evaluations", "environment_steps", "episode", "generation") if name in rows[0]), None,
+        )
         if column is None:
             raise ValueError(f"{path}: missing evaluation or episode budget column")
         series.append((path, rows, column))
@@ -138,7 +142,10 @@ def plot_trace(plt: Any, rows: list[dict[str, str]], output: Path) -> None:
     times = [number(row, "time") for row in rows]
     figure, axes = plt.subplots(4, 1, figsize=(10, 8), sharex=True, gridspec_kw={"height_ratios": [2, 1, 1, 1]})
     fields = (("score", "Score"), ("lives", "Lives remaining"), ("wave", "Current wave"), ("player_x", "Player column"))
-    deaths = [times[index] for index in range(1, len(rows)) if number(rows[index], "lives") < number(rows[index - 1], "lives")]
+    deaths = [
+        times[index] for index in range(1, len(rows))
+        if number(rows[index], "lives") < number(rows[index - 1], "lives")
+    ]
     for index, (axis, (field, label)) in enumerate(zip(axes, fields)):
         axis.step(times, [number(row, field) for row in rows], where="post", color=COLORS[index])
         for death in deaths:

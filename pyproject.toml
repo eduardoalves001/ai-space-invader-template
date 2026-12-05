@@ -41,18 +41,20 @@ exclude = [
     "**/node_modules",
     "**/__pycache__",
     ".git",
-    "venv",
-    "agents"
+    ".venv",
+    "venv"
 ]
 
 venvPath = "."
-venv = "venv"
-extraPaths = ["src"]
+venv = ".venv"
+extraPaths = ["."]
 
 [tool.ruff]
 line-length = 120
 exclude = [
     "venv",
-    ".venv",
-    "agents"
+    ".venv"
 ]
+
+[tool.ruff.lint]
+extend-select = ["E", "F", "W"]

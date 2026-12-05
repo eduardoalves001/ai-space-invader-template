@@ -1,18 +1,18 @@
 """Fair protocol and seed isolation in the cross-family comparison."""
 
-from contextlib import redirect_stdout, redirect_stderr
 import copy
 import csv
 import hashlib
 import io
 import json
 import math
-from pathlib import Path
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 
-from agents.cem_agent import main, PolicyParameters
 import agents.cem_agent as agent
+from agents.cem_agent import PolicyParameters, main
 
 
 class TestComparison(unittest.TestCase):

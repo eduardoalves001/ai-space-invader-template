@@ -2,9 +2,9 @@
 
 import json
 import math
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 from agents.cem_agent import PolicyParameters, PredictivePolicy, ScriptedPolicy, load_parameters
 
@@ -52,6 +52,7 @@ class TestPolicies(unittest.TestCase):
     def test_imminent_collision_is_dodged_instead_of_shot(self):
         alien = {"index": 0, "x": 5.0, "y": 0.35, "active": True, "is_diving": True}
         action = PredictivePolicy().decide(observation(aliens=[alien]))
+        assert action is not None
         self.assertEqual(action.get("action"), "move")
 
     def test_actions_are_legal_at_edges(self):

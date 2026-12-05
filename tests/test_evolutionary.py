@@ -1,9 +1,9 @@
 """GA operators and controlled evaluation for the course's evolutionary agent."""
 
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 
@@ -28,7 +28,9 @@ class TestEvolutionaryAgent(unittest.TestCase):
 
     def test_elitism_preserves_best_individuals_before_breeding(self):
         vectors = np.asarray([[0.1] * 9, [0.3] * 9, [0.5] * 9, [0.7] * 9])
-        metrics = [{"mean": score, "lives_lost": 0, "waves": 0} for score in (1, 5, 3, 7)]
+        metrics: list[dict[str, float]] = [
+            {"mean": score, "lives_lost": 0, "waves": 0} for score in (1, 5, 3, 7)
+        ]
         children = next_generation(vectors, metrics, np.random.default_rng(7), elite_count=2)
         np.testing.assert_array_equal(children[0], vectors[3])
         np.testing.assert_array_equal(children[1], vectors[1])

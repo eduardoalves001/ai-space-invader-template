@@ -22,15 +22,14 @@ import platform
 import statistics
 import time
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Mapping, Protocol
+from typing import Any, Protocol
 
 import numpy as np
 
 from agents.base_agent import BaseAgent
-
-
 
 # Policy parameters and decision logic
 
@@ -67,7 +66,8 @@ class PolicyParameters:
     def __post_init__(self) -> None:
         for name, (low, high) in SEARCH_SPACE.items():
             value = getattr(self, name)
-            if isinstance(value, bool) or not isinstance(value, (int, float)):
+            is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
+            if not is_number:
                 raise ValueError(f"{name} must be a finite number")
             if not math.isfinite(value) or not low <= value <= high:
                 raise ValueError(f"{name} must be between {low} and {high}")
@@ -87,10 +87,12 @@ def load_parameters(path: str | Path) -> PolicyParameters:
     """Load a parameter dictionary or an annotated optimizer checkpoint."""
     with Path(path).open(encoding="utf-8") as stream:
         payload = json.load(stream)
-    if not isinstance(payload, dict):
+    is_parameter_file = isinstance(payload, dict)
+    if not is_parameter_file:
         raise ValueError("The parameter file must contain a JSON object.")
     values = payload.get("parameters", payload.get("params", payload))
-    if not isinstance(values, dict):
+    is_parameter_object = isinstance(values, dict)
+    if not is_parameter_object:
         raise ValueError("The parameters must be a JSON object.")
     return PolicyParameters.from_dict(values)
 
@@ -267,7 +269,9 @@ class PredictivePolicy:
             remaining -= dt
         return x, y
 
-    def _position(self, alien: Mapping[str, Any], horizon: float, state: Mapping[str, Any], player_x: float) -> tuple[float, float]:
+    def _position(
+        self, alien: Mapping[str, Any], horizon: float, state: Mapping[str, Any], player_x: float,
+    ) -> tuple[float, float]:
         if not self.use_prediction:
             return float(alien["x"]), float(alien["y"])
         if alien.get("is_diving"):
@@ -278,7 +282,10 @@ class PredictivePolicy:
             self._difficulty(state) / 8.0,
         )
 
-    def _intercept(self, alien: Mapping[str, Any], state: Mapping[str, Any], column: float, delay: float = 0.0, laser_y: float = 1.0) -> tuple[float, float]:
+    def _intercept(
+        self, alien: Mapping[str, Any], state: Mapping[str, Any], column: float,
+        delay: float = 0.0, laser_y: float = 1.0,
+    ) -> tuple[float, float]:
         if alien.get("is_diving"):
             speed = self._dives[int(alien["index"])][0] if self.use_prediction else 0.0
             flight = max(0.0, (float(alien["y"]) - speed * delay - laser_y) / (8.0 + speed))
@@ -316,7 +323,7 @@ class PredictivePolicy:
     def _escape(self, state: Mapping[str, Any], divers: list[Mapping[str, Any]]) -> Action:
         x = float(state["player_x"])
         width = int(state["width"])
-        choices = [(min(self._clearance(a, x) for a in divers), None)]
+        choices: list[tuple[float, Action]] = [(min(self._clearance(a, x) for a in divers), None)]
         for direction, label in ((-1, "WEST"), (1, "EAST")):
             action = {"action": "move", "direction": label}
             if _valid(state, action):
@@ -334,7 +341,9 @@ class PredictivePolicy:
         x = float(state["player_x"])
         next_x = x + (-1.0 if action["direction"] == "WEST" else 1.0)
         margin = 0.8 + self.parameters.dodge_margin
-        clearance = lambda column: min(self._clearance(a, column) for a in divers)
+        def clearance(column: float) -> float:
+            return min(self._clearance(a, column) for a in divers)
+
         if clearance(next_x) >= margin:
             return action
         if clearance(x) >= margin:
@@ -489,14 +498,14 @@ class ScriptedAgent(BaseAgent):
 AGENTS = ("dummy", "scripted", "predictive", "optimized", "no_prediction", "no_dodge")
 
 
-EPISODE_FIELDS = (
+EPISODE_FIELDS: tuple[str, ...] = (
     "agent", "game_seed", "agent_seed", "score", "waves_cleared", "lives_lost",
     "simulated_seconds", "steps", "truncated", "shots", "kills",
     "decision_ms_mean", "decision_ms_p95", "decision_ms_max", "trace_sha256",
 )
 
 
-TRACE_FIELDS = (
+TRACE_FIELDS: tuple[str, ...] = (
     "step", "time", "player_x", "score", "wave", "lives", "aliens", "divers",
     "lasers", "action", "direction",
 )
@@ -691,13 +700,15 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 # Real-coded genetic algorithm (Class 02, slides 56-57)
 
-HISTORY_FIELDS = (
+HISTORY_FIELDS: tuple[str, ...] = (
     "generation", "evaluations", "train_mean", "train_std", "validation_mean",
     "validation_std", "best_validation_mean", "selected", "parameters_json",
 )
 
 
-def evaluate_parameters(parameters: PolicyParameters, seeds: list[int], *, seconds: float, fps: int) -> dict[str, float]:
+def evaluate_parameters(
+    parameters: PolicyParameters, seeds: list[int], *, seconds: float, fps: int,
+) -> dict[str, float]:
     rows = [run_episode("optimized", seed, seconds=seconds, fps=fps, parameters=parameters,
                         record_hash=False, measure_latency=False) for seed in seeds]
     scores = [float(row["score"]) for row in rows]
@@ -854,16 +865,22 @@ def optimize(*, generations: int = 4, population: int = 8, train_seeds: list[int
         writer.writerow(history_row(0, baseline_train, baseline_validation, default, True))
         stream.flush()
         save_best()
-        print(f"generation=0 train={baseline_train['mean']:.2f} validation={baseline_validation['mean']:.2f}", flush=True)
+        print(
+            f"generation=0 train={baseline_train['mean']:.2f} validation={baseline_validation['mean']:.2f}",
+            flush=True,
+        )
         for generation in range(1, generations + 1):
             candidates = []
             for index, vector in enumerate(vectors):
                 values = dict(zip(names, (lows + vector * spans).tolist()))
                 parameters = PolicyParameters.from_dict(values)
-                metrics = evaluate_parameters(parameters, train_seeds, seconds=seconds, fps=fps)
+                candidate_metrics = evaluate_parameters(parameters, train_seeds, seconds=seconds, fps=fps)
                 evaluations += len(train_seeds)
-                candidates.append((metrics, parameters))
-                print(f"generation={generation} candidate={index + 1}/{population} train={metrics['mean']:.2f}", flush=True)
+                candidates.append((candidate_metrics, parameters))
+                print(
+                    f"generation={generation} candidate={index + 1}/{population} train={candidate_metrics['mean']:.2f}",
+                    flush=True,
+                )
             metrics = [item[0] for item in candidates]
             best_index = max(range(len(candidates)), key=lambda i: _rank(metrics[i]))
             train, parameters = candidates[best_index]
@@ -973,7 +990,7 @@ def main(argv: list[str] | None = None) -> None:
                 player = ScriptedAgent(server_uri=args.uri, fps=args.fps)
             else:
                 parameters = load_parameters(args.params) if args.params else None
-                logging.info("Using %s parameters", args.params or "untuned default")
+                logging.getLogger(__name__).info("Using %s parameters", args.params or "untuned default")
                 player = PredictiveAgent(
                     server_uri=args.uri, parameters=parameters, fps=args.fps,
                     use_prediction=not args.no_prediction, use_dodge=not args.no_dodge,

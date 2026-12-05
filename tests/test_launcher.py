@@ -1,13 +1,13 @@
 """Process lifecycle checks for the three Makefile launch targets."""
 
-from pathlib import Path
 import os
-import signal
 import shlex
 import shutil
+import signal
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from agents.cem_agent import _enable_console_interrupts, _stop_process, launch_game, main
@@ -47,9 +47,12 @@ class TestLauncher(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             checkpoint = Path(directory) / "model.json"
             checkpoint.write_text("{}", encoding="utf-8")
-            with patch("agents.cem_agent._ensure_port_available"), patch("agents.cem_agent._wait_for_server") as ready, \
-                    patch("agents.cem_agent.subprocess.Popen", side_effect=[server, player]) as spawn, \
-                    patch("agents.cem_agent.time.sleep", side_effect=[None, KeyboardInterrupt]):
+            with (
+                patch("agents.cem_agent._ensure_port_available"),
+                patch("agents.cem_agent._wait_for_server") as ready,
+                patch("agents.cem_agent.subprocess.Popen", side_effect=[server, player]) as spawn,
+                patch("agents.cem_agent.time.sleep", side_effect=[None, KeyboardInterrupt]),
+            ):
                 launch_game("evolutionary", params=checkpoint, port=9998)
             self.assertEqual(spawn.call_count, 2)
             server_command = spawn.call_args_list[0].args[0]
@@ -68,20 +71,22 @@ class TestLauncher(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             checkpoint = Path(directory) / "model.json"
             checkpoint.write_text("{}", encoding="utf-8")
-            with patch("agents.cem_agent._ensure_port_available"), patch("agents.cem_agent.time.sleep"), \
-                    patch("agents.cem_agent._wait_for_server", side_effect=RuntimeError("startup failed")), \
-                    patch("agents.cem_agent.subprocess.Popen", return_value=server) as spawn:
-                with self.assertRaisesRegex(RuntimeError, "startup failed"):
-                    launch_game(params=checkpoint)
+            with (
+                patch("agents.cem_agent._ensure_port_available"),
+                patch("agents.cem_agent.time.sleep"),
+                patch("agents.cem_agent._wait_for_server", side_effect=RuntimeError("startup failed")),
+                patch("agents.cem_agent.subprocess.Popen", return_value=server) as spawn,
+                self.assertRaisesRegex(RuntimeError, "startup failed"),
+            ):
+                launch_game(params=checkpoint)
             spawn.assert_called_once()
             server.terminate.assert_called_once_with()
 
     def test_missing_checkpoint_does_not_spawn_anything(self):
-        with tempfile.TemporaryDirectory() as directory:
-            with patch("agents.cem_agent.subprocess.Popen") as spawn:
-                with self.assertRaises(FileNotFoundError):
-                    launch_game(params=Path(directory) / "missing.json")
-                spawn.assert_not_called()
+        with tempfile.TemporaryDirectory() as directory, patch("agents.cem_agent.subprocess.Popen") as spawn:
+            with self.assertRaises(FileNotFoundError):
+                launch_game(params=Path(directory) / "missing.json")
+            spawn.assert_not_called()
 
     def test_stubborn_process_is_killed_and_reaped(self):
         process = MagicMock()
@@ -130,15 +135,18 @@ class TestLauncher(unittest.TestCase):
 class TestMakefile(unittest.TestCase):
     """Use GNU Make itself to check recipes without starting a game server."""
 
+    make: str
+
     @classmethod
     def setUpClass(cls):
         cls.root = Path(__file__).resolve().parents[1]
         candidates = [shutil.which("make"),
                       cls.root / ".venv" / "Scripts" / "make.exe",
                       cls.root / ".venv" / "bin" / "make"]
-        cls.make = next((str(path) for path in candidates if path and Path(path).is_file()), None)
-        if cls.make is None:
+        make = next((str(path) for path in candidates if path and Path(path).is_file()), None)
+        if make is None:
             raise unittest.SkipTest("GNU Make is not installed")
+        cls.make = make
 
     def recipes(self, *arguments):
         result = subprocess.run([self.make, "--no-print-directory", "--dry-run", *arguments],

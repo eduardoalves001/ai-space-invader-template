@@ -2,19 +2,29 @@
 
 import copy
 import hashlib
-from importlib.machinery import SourceFileLoader
-from importlib.util import module_from_spec, spec_from_loader
 import json
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+from pathlib import Path
+from typing import cast
 from unittest import mock
 
 import numpy as np
 
-from agents.reinforcement_agent import (FEATURE_SCHEMA, ObservationEncoder, QLearningPolicy, ReinforcementAgent,
-                                         load_parameters, run_episode, train, training_reward, valid_indices)
+from agents.reinforcement_agent import (
+    FEATURE_SCHEMA,
+    ObservationEncoder,
+    QLearningPolicy,
+    ReinforcementAgent,
+    load_parameters,
+    run_episode,
+    train,
+    training_reward,
+    valid_indices,
+)
 
 
 class TestReinforcement(unittest.TestCase):
@@ -146,7 +156,10 @@ class TestReinforcement(unittest.TestCase):
         snapshot = root / source["archive"]
         self.assertEqual(hashlib.sha256(snapshot.read_bytes()).hexdigest(), source["sha256"])
         loader = SourceFileLoader("_original_rl_regression", str(snapshot))
-        original = module_from_spec(spec_from_loader(loader.name, loader))
+        spec = spec_from_loader(loader.name, loader)
+        if spec is None:
+            self.fail("Unable to load the archived reinforcement agent")
+        original = module_from_spec(spec)
         loader.exec_module(original)
         expected = original.run_episode("reinforcement", 4000, seconds=60, parameters=model,
                                         agent_seed=4000, measure_latency=False)
@@ -163,7 +176,8 @@ class TestReinforcement(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "shaping_weight"):
                     train(episodes=1, shaping_weight=weight, output=output)
             with self.assertRaisesRegex(ValueError, "prediction"):
-                train(episodes=1, prediction=0, output=output)
+                # Exercise runtime validation with a deliberately invalid input type.
+                train(episodes=1, prediction=cast(bool, 0), output=output)
             self.assertFalse(output.exists())
             output.write_text(json.dumps({"feature_schema": FEATURE_SCHEMA, "q_table": {},
                                           "feature_config": {"prediction": "false"}}))

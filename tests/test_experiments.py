@@ -1,18 +1,18 @@
 """Checks for fair experiments, reproducibility, and validation selection."""
 
 import asyncio
-from contextlib import redirect_stdout
 import csv
 import io
 import json
 import logging
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from agents.dummy_agent import DummyAgent
 from agents.cem_agent import DummyPolicy, PolicyParameters, main, optimize, parse_seeds, run_episode
+from agents.dummy_agent import DummyAgent
 
 
 class TestExperiments(unittest.TestCase):
@@ -54,9 +54,11 @@ class TestExperiments(unittest.TestCase):
         class IllegalPolicy:
             def decide(self, state):
                 return {"action": "teleport"}
-        with patch("agents.cem_agent.create_policy", return_value=IllegalPolicy()):
-            with self.assertRaisesRegex(ValueError, "illegal action"):
-                run_episode("predictive", 0, seconds=1)
+        with (
+            patch("agents.cem_agent.create_policy", return_value=IllegalPolicy()),
+            self.assertRaisesRegex(ValueError, "illegal action"),
+        ):
+            run_episode("predictive", 0, seconds=1)
 
     def test_end_exclusive_seed_ranges(self):
         self.assertEqual(parse_seeds("2:5,9"), [2, 3, 4, 9])
@@ -89,15 +91,18 @@ class TestExperiments(unittest.TestCase):
 class TestAgentCLI(unittest.TestCase):
     def test_live_dispatches_selected_policy_without_connecting(self):
         for policy, class_name in (("predictive", "PredictiveAgent"), ("scripted", "ScriptedAgent")):
-            with self.subTest(policy=policy):
-                with patch(f"agents.cem_agent.{class_name}") as controller, patch("agents.cem_agent.asyncio.run") as run:
-                    sentinel = object()
-                    controller.return_value.run.return_value = sentinel
-                    main(["live", "--policy", policy, "--uri", "ws://localhost:9999/ws", "--fps", "20"])
-                    self.assertEqual(controller.call_args.kwargs["server_uri"], "ws://localhost:9999/ws")
-                    self.assertEqual(controller.call_args.kwargs["fps"], 20)
-                    controller.return_value.run.assert_called_once_with()
-                    run.assert_called_once_with(sentinel)
+            with (
+                self.subTest(policy=policy),
+                patch(f"agents.cem_agent.{class_name}") as controller,
+                patch("agents.cem_agent.asyncio.run") as run,
+            ):
+                sentinel = object()
+                controller.return_value.run.return_value = sentinel
+                main(["live", "--policy", policy, "--uri", "ws://localhost:9999/ws", "--fps", "20"])
+                self.assertEqual(controller.call_args.kwargs["server_uri"], "ws://localhost:9999/ws")
+                self.assertEqual(controller.call_args.kwargs["fps"], 20)
+                controller.return_value.run.assert_called_once_with()
+                run.assert_called_once_with(sentinel)
 
     def test_train_dispatch_preserves_seed_splits_and_configuration(self):
         with tempfile.TemporaryDirectory() as directory:

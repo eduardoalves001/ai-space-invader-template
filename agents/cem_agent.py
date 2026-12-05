@@ -29,15 +29,16 @@ import time
 import urllib.error
 import urllib.request
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Mapping, Protocol
+from typing import Any, Protocol
 
 import numpy as np
 
 from agents.base_agent import BaseAgent
 
-
+logger = logging.getLogger(__name__)
 
 # Policy parameters and decision logic
 
@@ -74,7 +75,8 @@ class PolicyParameters:
     def __post_init__(self) -> None:
         for name, (low, high) in SEARCH_SPACE.items():
             value = getattr(self, name)
-            if isinstance(value, bool) or not isinstance(value, (int, float)):
+            is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
+            if not is_number:
                 raise ValueError(f"{name} must be a finite number")
             if not math.isfinite(value) or not low <= value <= high:
                 raise ValueError(f"{name} must be between {low} and {high}")
@@ -94,10 +96,12 @@ def load_parameters(path: str | Path) -> PolicyParameters:
     """Load a parameter dictionary or an annotated optimizer checkpoint."""
     with Path(path).open(encoding="utf-8") as stream:
         payload = json.load(stream)
-    if not isinstance(payload, dict):
+    is_parameter_file = isinstance(payload, dict)
+    if not is_parameter_file:
         raise ValueError("The parameter file must contain a JSON object.")
     values = payload.get("parameters", payload.get("params", payload))
-    if not isinstance(values, dict):
+    is_parameter_object = isinstance(values, dict)
+    if not is_parameter_object:
         raise ValueError("The parameters must be a JSON object.")
     return PolicyParameters.from_dict(values)
 
@@ -274,7 +278,8 @@ class PredictivePolicy:
             remaining -= dt
         return x, y
 
-    def _position(self, alien: Mapping[str, Any], horizon: float, state: Mapping[str, Any], player_x: float) -> tuple[float, float]:
+    def _position(self, alien: Mapping[str, Any], horizon: float, state: Mapping[str, Any],
+                  player_x: float) -> tuple[float, float]:
         if not self.use_prediction:
             return float(alien["x"]), float(alien["y"])
         if alien.get("is_diving"):
@@ -285,7 +290,8 @@ class PredictivePolicy:
             self._difficulty(state) / 8.0,
         )
 
-    def _intercept(self, alien: Mapping[str, Any], state: Mapping[str, Any], column: float, delay: float = 0.0, laser_y: float = 1.0) -> tuple[float, float]:
+    def _intercept(self, alien: Mapping[str, Any], state: Mapping[str, Any], column: float,
+                   delay: float = 0.0, laser_y: float = 1.0) -> tuple[float, float]:
         if alien.get("is_diving"):
             speed = self._dives[int(alien["index"])][0] if self.use_prediction else 0.0
             flight = max(0.0, (float(alien["y"]) - speed * delay - laser_y) / (8.0 + speed))
@@ -323,7 +329,7 @@ class PredictivePolicy:
     def _escape(self, state: Mapping[str, Any], divers: list[Mapping[str, Any]]) -> Action:
         x = float(state["player_x"])
         width = int(state["width"])
-        choices = [(min(self._clearance(a, x) for a in divers), None)]
+        choices: list[tuple[float, Action]] = [(min(self._clearance(a, x) for a in divers), None)]
         for direction, label in ((-1, "WEST"), (1, "EAST")):
             action = {"action": "move", "direction": label}
             if _valid(state, action):
@@ -341,7 +347,8 @@ class PredictivePolicy:
         x = float(state["player_x"])
         next_x = x + (-1.0 if action["direction"] == "WEST" else 1.0)
         margin = 0.8 + self.parameters.dodge_margin
-        clearance = lambda column: min(self._clearance(a, column) for a in divers)
+        def clearance(column: float) -> float:
+            return min(self._clearance(a, column) for a in divers)
         if clearance(next_x) >= margin:
             return action
         if clearance(x) >= margin:
@@ -496,14 +503,14 @@ class ScriptedAgent(BaseAgent):
 AGENTS = ("dummy", "scripted", "predictive", "optimized", "no_prediction", "no_dodge")
 
 
-EPISODE_FIELDS = (
+EPISODE_FIELDS: tuple[str, ...] = (
     "agent", "game_seed", "agent_seed", "score", "waves_cleared", "lives_lost",
     "simulated_seconds", "steps", "truncated", "shots", "kills",
     "decision_ms_mean", "decision_ms_p95", "decision_ms_max", "trace_sha256",
 )
 
 
-TRACE_FIELDS = (
+TRACE_FIELDS: tuple[str, ...] = (
     "step", "time", "player_x", "score", "wave", "lives", "aliens", "divers",
     "lasers", "action", "direction",
 )
@@ -698,13 +705,14 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 # Cross-entropy parameter optimization
 
-HISTORY_FIELDS = (
+HISTORY_FIELDS: tuple[str, ...] = (
     "generation", "evaluations", "train_mean", "train_std", "validation_mean",
     "validation_std", "best_validation_mean", "selected", "parameters_json",
 )
 
 
-def evaluate_parameters(parameters: PolicyParameters, seeds: list[int], *, seconds: float, fps: int) -> dict[str, float]:
+def evaluate_parameters(parameters: PolicyParameters, seeds: list[int], *,
+                        seconds: float, fps: int) -> dict[str, float]:
     rows = [run_episode("optimized", seed, seconds=seconds, fps=fps, parameters=parameters,
                         record_hash=False, measure_latency=False) for seed in seeds]
     scores = [float(row["score"]) for row in rows]
@@ -796,7 +804,8 @@ def optimize(*, generations: int = 6, population: int = 12, train_seeds: list[in
         writer.writerow(history_row(0, baseline_train, baseline_validation, default, True))
         stream.flush()
         save_best()
-        print(f"generation=0 train={baseline_train['mean']:.2f} validation={baseline_validation['mean']:.2f}", flush=True)
+        print(f"generation=0 train={baseline_train['mean']:.2f} validation={baseline_validation['mean']:.2f}",
+              flush=True)
         for generation in range(1, generations + 1):
             samples = np.clip(rng.normal(mean, deviation, size=(population, len(names))), 0.0, 1.0)
             samples[0] = incumbent_vector  # Never drop the best previously evaluated training candidate.
@@ -809,7 +818,8 @@ def optimize(*, generations: int = 6, population: int = 12, train_seeds: list[in
                 metrics = evaluate_parameters(parameters, train_seeds, seconds=seconds, fps=fps)
                 evaluations += len(train_seeds)
                 candidates.append((metrics, parameters, vector))
-                print(f"generation={generation} candidate={index + 1}/{population} train={metrics['mean']:.2f}", flush=True)
+                print(f"generation={generation} candidate={index + 1}/{population} train={metrics['mean']:.2f}",
+                      flush=True)
             candidates.sort(key=lambda item: _rank(item[0]), reverse=True)
             elite_count = max(2, math.ceil(population * elite_fraction))
             elites = np.asarray([item[2] for item in candidates[:elite_count]])
@@ -931,18 +941,16 @@ def launch_game(agent: str = "cem", *, seed: int = 7, fps: int = 30,
                       "--port", str(port), "--seed", str(seed), "--fps", str(fps)]
     agent_command = [sys.executable, "-B", "-m", module, "live", "--params", str(checkpoint),
                      "--fps", str(fps), "--uri", f"ws://{authority}:{port}/ws"]
-    options = {"cwd": str(root)}
-    if os.name == "nt":
-        options["creationflags"] = subprocess.CREATE_NO_WINDOW
+    creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     previous_interrupt_handler = _enable_console_interrupts()
     server = player = None
     try:
         print(f"Starting server; viewer: {viewer}", flush=True)
-        server = subprocess.Popen(server_command, **options)
+        server = subprocess.Popen(server_command, cwd=str(root), creationflags=creationflags)
         time.sleep(delay)
         _wait_for_server(server, viewer + "health", startup_timeout)
         print(f"Starting {agent} agent after {delay:g} second(s). Press Ctrl+C to stop both.", flush=True)
-        player = subprocess.Popen(agent_command, **options)
+        player = subprocess.Popen(agent_command, cwd=str(root), creationflags=creationflags)
         while True:
             server_code = server.poll()
             player_code = player.poll()
@@ -1041,7 +1049,10 @@ def _compare_agents(args: argparse.Namespace) -> None:
             checkpoints[name] = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                                  "training": training}
         runners[name] = (module.run_episode, policy_name, parameters)
-        source_files.add(Path(module.__file__).resolve())
+        module_file = module.__file__
+        if module_file is None:
+            raise ValueError(f"{name}: agent module has no source file")
+        source_files.add(Path(module_file).resolve())
 
     root = Path(__file__).resolve().parents[1]
     manifest = environment_manifest() | {
@@ -1111,6 +1122,7 @@ def read_study_protocol(path: Path) -> dict[str, Any]:
 
 def _study_train_job(job: dict[str, Any]) -> str:
     from contextlib import redirect_stdout
+
     from agents.reinforcement_agent import train
 
     settings = dict(job["settings"])
@@ -1135,7 +1147,8 @@ def _study_episode(job: dict[str, Any]) -> dict[str, Any]:
                              seconds=job["seconds_limit"], fps=job["fps"], parameters=parameters,
                              agent_seed=job["game_seed"], measure_latency=False,
                              trace_path=Path(job["trace"]) if job.get("trace") else None)
-    return row | {name: job[name] for name in ("phase", "condition", "training_seed", "seconds_limit")} | {"agent": condition}
+    return (row | {name: job[name] for name in ("phase", "condition", "training_seed", "seconds_limit")}
+            | {"agent": condition})
 
 
 def validate_study_checkpoint(settings: dict[str, Any]) -> dict[str, Any]:
@@ -1156,7 +1169,8 @@ def validate_study_checkpoint(settings: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(f"{path}: checkpoint configuration differs from the protocol: {name}")
     if int(history[-1]["environment_steps"]) != metadata["environment_steps"]:
         raise ValueError(f"{path}: checkpoint and final history step counts disagree")
-    expected_validations = len(settings["validation_seeds"]) * (1 + math.ceil(settings["episodes"] / settings["validate_every"]))
+    expected_validations = len(settings["validation_seeds"]) * (
+        1 + math.ceil(settings["episodes"] / settings["validate_every"]))
     if metadata["validation_episode_evaluations"] != expected_validations:
         raise ValueError(f"{path}: validation budget differs from the protocol")
     for source, expected in manifest["source_sha256"].items():
@@ -1195,7 +1209,8 @@ def summarize_study(rows: list[dict[str, Any]], protocol: dict[str, Any]) -> dic
                                                             for sample in run_values]}
         conditions.append({"phase": phase, "condition": condition, "training_seeds": seeds,
                            "episodes": len(values), "metrics": metrics,
-                           "reached_limit_rate": statistics.mean(str(row["truncated"]).lower() == "true" for row in values)})
+                           "reached_limit_rate": statistics.mean(
+                               str(row["truncated"]).lower() == "true" for row in values)})
     settings = protocol["inference"]
     count, seed = settings["bootstrap_resamples"], settings["bootstrap_seed"]
 
@@ -1242,7 +1257,8 @@ def summarize_study(rows: list[dict[str, Any]], protocol: dict[str, Any]) -> dic
                                "n_game_seeds": array.shape[1]})
     return {"bootstrap": {"resamples": count, "seed": seed,
                            "method": "paired percentile bootstrap; RL crosses matched training and game seeds",
-                           "caution": "conditional selected-policy CIs; RL uses only three training seeds and four exploratory contrasts, without multiplicity correction"},
+                           "caution": ("conditional selected-policy CIs; RL uses only three training seeds and "
+                                       "four exploratory contrasts, without multiplicity correction")},
             "conditions": conditions, "selected_policy_differences": selected_differences,
             "rl_paired_differences": rl_differences}
 
@@ -1271,7 +1287,8 @@ def _run_study(args: argparse.Namespace) -> None:
     for condition in protocol["rl_conditions"]:
         for seed in protocol["training_seeds"]:
             path = model_dir / f"{condition['name']}_seed{seed}.json"
-            settings = protocol["rl_training"] | {key: condition[key] for key in ("alpha", "shaping_weight", "prediction")}
+            settings = protocol["rl_training"] | {
+                key: condition[key] for key in ("alpha", "shaping_weight", "prediction")}
             settings |= {"seed": seed, "fps": protocol["fps"], "output": str(path)}
             training_jobs.append({"settings": settings, "condition": condition["name"],
                                   "log": str(args.output / "logs" / f"train_{path.stem}.log")})
@@ -1279,8 +1296,8 @@ def _run_study(args: argparse.Namespace) -> None:
         # Preflight every target before starting any work.
         if any(Path(job["settings"]["output"]).exists() for job in training_jobs):
             raise FileExistsError("study training outputs exist; use a new model directory in a new protocol")
-        (args.output / "training_plan.json").write_text(json.dumps({"protocol_sha256": protocol_hash,
-                                                                   "jobs": training_jobs}, indent=2) + "\n", encoding="utf-8")
+        (args.output / "training_plan.json").write_text(
+            json.dumps({"protocol_sha256": protocol_hash, "jobs": training_jobs}, indent=2) + "\n", encoding="utf-8")
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             futures = [pool.submit(_study_train_job, job) for job in training_jobs]
             for future in as_completed(futures):
@@ -1308,7 +1325,8 @@ def _run_study(args: argparse.Namespace) -> None:
             "validation_selected_training_seeds": selections, "deployment_models_replaced": False,
             "total_training_episodes": len(runs) * protocol["rl_training"]["episodes"],
             "total_training_environment_steps": sum(run["environment_steps"] for run in runs),
-            "total_validation_episode_evaluations": sum(run["validation_episode_evaluations"] for run in runs)}, indent=2) + "\n", encoding="utf-8")
+            "total_validation_episode_evaluations": sum(run["validation_episode_evaluations"] for run in runs)
+        }, indent=2) + "\n", encoding="utf-8")
         jobs = []
         checkpoints = {}
 
@@ -1339,7 +1357,8 @@ def _run_study(args: argparse.Namespace) -> None:
         manifest = environment_manifest() | {"protocol_path": str(args.protocol), "protocol_sha256": protocol_hash,
                                              "checkpoints": checkpoints, "workers": args.workers,
                                              "latency_measurement": False, "evaluation_plan": jobs,
-                                             "note": "All checkpoints frozen before test; deployment models are unchanged."}
+                                             "note": ("All checkpoints frozen before test; "
+                                                      "deployment models are unchanged.")}
         for source in ("agents/evolutionary_agent.py", "agents/reinforcement_agent.py"):
             manifest["source_sha256"][source] = hashlib.sha256(Path(source).read_bytes()).hexdigest()
         (args.output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -1381,7 +1400,8 @@ def main(argv: list[str] | None = None) -> None:
     study.add_argument("--output", type=Path, default=Path("results/extended"))
     study.add_argument("--stage", choices=("all", "train", "evaluate", "analyze"), default="all")
     study.add_argument("--workers", type=int, default=3)
-    study.add_argument("--model-output", type=Path, help="Alternate checkpoint directory for an independent reproduction")
+    study.add_argument("--model-output", type=Path,
+                       help="Alternate checkpoint directory for an independent reproduction")
     for command in (live, train, evaluate, launch, compare):
         command.add_argument("--fps", type=int, default=30)
 
@@ -1417,7 +1437,8 @@ def main(argv: list[str] | None = None) -> None:
     evaluate.add_argument("--output", type=Path, default=Path("results/evaluation"))
     evaluate.add_argument("--trace-dir", type=Path, help="Optional per-episode diagnostic CSV files")
     evaluate.add_argument("--overwrite", action="store_true")
-    compare.add_argument("--agents", nargs="+", choices=("dummy", "scripted", "current", "evolutionary", "reinforcement"),
+    compare.add_argument("--agents", nargs="+",
+                         choices=("dummy", "scripted", "current", "evolutionary", "reinforcement"),
                          default=["dummy", "scripted", "current", "evolutionary", "reinforcement"])
     compare.add_argument("--current-params", type=Path, default=Path("models/current.json"))
     compare.add_argument("--evolutionary-params", type=Path, default=Path("models/evolutionary.json"))
@@ -1439,7 +1460,7 @@ def main(argv: list[str] | None = None) -> None:
                 player = ScriptedAgent(server_uri=args.uri, fps=args.fps)
             else:
                 parameters = load_parameters(args.params) if args.params else None
-                logging.info("Using %s parameters", args.params or "untuned default")
+                logger.info("Using %s parameters", args.params or "untuned default")
                 player = PredictiveAgent(
                     server_uri=args.uri, parameters=parameters, fps=args.fps,
                     use_prediction=not args.no_prediction, use_dodge=not args.no_dodge,

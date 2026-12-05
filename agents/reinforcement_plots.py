@@ -14,9 +14,9 @@ import argparse
 import csv
 import math
 import statistics
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
-
+from typing import Any
 
 COLORS = ("#5e81ac", "#d08770", "#a3be8c", "#b48ead", "#88c0d0", "#bf616a")
 
@@ -113,7 +113,8 @@ def plot_training_runs(plt: Any, paths: list[Path], output: Path) -> None:
     series = []
     for path in paths:
         rows = read_csv(path, ("best_validation_mean",))
-        column = next((name for name in ("evaluations", "environment_steps", "episode", "generation") if name in rows[0]), None)
+        column = next((name for name in ("evaluations", "environment_steps", "episode", "generation")
+                       if name in rows[0]), None)
         if column is None:
             raise ValueError(f"{path}: missing evaluation or episode budget column")
         series.append((path, rows, column))
@@ -143,7 +144,8 @@ def plot_trace(plt: Any, rows: list[dict[str, str]], output: Path) -> None:
     times = [number(row, "time") for row in rows]
     figure, axes = plt.subplots(4, 1, figsize=(10, 8), sharex=True, gridspec_kw={"height_ratios": [2, 1, 1, 1]})
     fields = (("score", "Score"), ("lives", "Lives remaining"), ("wave", "Current wave"), ("player_x", "Player column"))
-    deaths = [times[index] for index in range(1, len(rows)) if number(rows[index], "lives") < number(rows[index - 1], "lives")]
+    deaths = [times[index] for index in range(1, len(rows))
+              if number(rows[index], "lives") < number(rows[index - 1], "lives")]
     for index, (axis, (field, label)) in enumerate(zip(axes, fields)):
         axis.step(times, [number(row, field) for row in rows], where="post", color=COLORS[index])
         for death in deaths:
@@ -170,7 +172,8 @@ def plot_study(plt: Any, study: Path, output: Path) -> None:
     seeds = sorted({int(row["training_seed"]) for row in episodes if row["condition"] == "reinforcement"})
     if not seeds:
         raise ValueError("study contains no full-model RL replicas")
-    reference_games = None
+    reference_games = {int(row["game_seed"]) for row in episodes
+                       if row["condition"] == conditions[0] and int(row["training_seed"]) == seeds[0]}
     figure, axes = plt.subplots(1, 2, figsize=(12.5, 5.2))
     for condition_index, condition in enumerate(conditions):
         for seed_index, seed in enumerate(seeds):
@@ -180,9 +183,7 @@ def plot_study(plt: Any, study: Path, output: Path) -> None:
             game_seeds = {int(row["game_seed"]) for row in group}
             if len(game_seeds) != len(group):
                 raise ValueError(f"duplicate {condition} episodes for training seed {seed}")
-            if reference_games is None:
-                reference_games = game_seeds
-            elif game_seeds != reference_games:
+            if game_seeds != reference_games:
                 raise ValueError("RL conditions must use the same evaluation game seeds")
             x = condition_index + (seed_index - (len(seeds) - 1) / 2) * 0.17
             for axis, metric in zip(axes, ("score", "lives_lost")):
@@ -201,7 +202,8 @@ def plot_study(plt: Any, study: Path, output: Path) -> None:
     handles, legend_labels = axes[0].get_legend_handles_labels()
     figure.legend(handles, legend_labels, loc="upper center", bbox_to_anchor=(0.5, 0.94), ncol=len(seeds), fontsize=9)
     figure.text(0.5, 0.012,
-                f"Each marker: one training run on {len(reference_games)} game seeds; bars: game SD, not training-run uncertainty.",
+                f"Each marker: one training run on {len(reference_games)} game seeds; "
+                "bars: game SD, not training-run uncertainty.",
                 ha="center", fontsize=9)
     figure.tight_layout(rect=(0, 0.045, 1, 0.90))
     save_figure(figure, output, "ablations")
@@ -216,7 +218,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--histories", nargs="+", type=Path, help="Independent training-run history CSVs")
     parser.add_argument("--trace", type=Path, help="One episode trace CSV")
     parser.add_argument("--study", type=Path, help="Complementary study directory with controlled RL ablations")
-    parser.add_argument("--output", type=Path, default=Path("results/reinforcement/figures"), help="Figure output directory")
+    parser.add_argument("--output", type=Path, default=Path("results/reinforcement/figures"),
+                        help="Figure output directory")
     args = parser.parse_args(argv)
     if not any((args.results, args.history, args.histories, args.trace, args.study)):
         parser.error("provide --results, --history, --histories, --trace, or --study")
@@ -236,7 +239,8 @@ def main(argv: Sequence[str] | None = None) -> None:
                 rows = [row for row in rows if row["agent"] in args.agents]
             plot_comparison(plt, rows, args.output)
         if args.history:
-            rows = read_csv(args.history, ("episode", "environment_steps", "train_score_mean", "train_return_mean", "validation_mean", "best_validation_mean", "epsilon"))
+            rows = read_csv(args.history, ("episode", "environment_steps", "train_score_mean", "train_return_mean",
+                                          "validation_mean", "best_validation_mean", "epsilon"))
             plot_learning(plt, rows, args.output)
         if args.histories:
             plot_training_runs(plt, args.histories, args.output)

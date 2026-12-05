@@ -10,34 +10,40 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from collections import deque
 import csv
 import hashlib
 import importlib.metadata
 import json
 import math
-from pathlib import Path
 import platform
 import statistics
 import time
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from agents.base_agent import BaseAgent
 
-
 ACTIONS = ({"action": "shoot"}, {"action": "move", "direction": "WEST"},
            {"action": "move", "direction": "EAST"}, None)
-EPISODE_FIELDS = ("agent", "game_seed", "agent_seed", "score", "waves_cleared", "lives_lost",
+EPISODE_FIELDS: tuple[str, ...] = ("agent", "game_seed", "agent_seed", "score", "waves_cleared", "lives_lost",
                   "simulated_seconds", "steps", "truncated", "shots", "kills", "decision_ms_mean",
                   "decision_ms_p95", "decision_ms_max", "trace_sha256")
-TRACE_FIELDS = ("step", "time", "player_x", "score", "wave", "lives", "aliens", "divers",
+TRACE_FIELDS: tuple[str, ...] = ("step", "time", "player_x", "score", "wave", "lives", "aliens", "divers",
                 "lasers", "action", "direction")
-HISTORY_FIELDS = ("episode", "environment_steps", "train_score_mean", "train_score_std",
+HISTORY_FIELDS: tuple[str, ...] = ("episode", "environment_steps", "train_score_mean", "train_score_std",
                   "train_return_mean", "validation_mean", "validation_std", "best_validation_mean",
                   "epsilon", "selected", "states")
 FEATURE_SCHEMA = "relative_shot_quality_and_dive_danger_v1"
+
+
+def _feature_config(parameters: dict[str, Any]) -> dict[str, Any]:
+    """Read the optional feature object from checkpoint data."""
+    config = parameters.get("feature_config", {})
+    if isinstance(config, dict):
+        return config
+    raise ValueError("feature_config must be an object")
 
 
 def valid_indices(state: dict[str, Any]) -> list[int]:
@@ -62,7 +68,7 @@ class ObservationEncoder:
     def __init__(self, fps: int = 30, prediction: bool = True):
         if fps <= 0:
             raise ValueError("fps must be positive")
-        if not isinstance(prediction, bool):
+        if prediction is not True and prediction is not False:
             raise ValueError("prediction must be a boolean")
         self.dt = 1.0 / fps
         self.prediction = prediction
@@ -207,9 +213,7 @@ class QLearningPolicy:
     def __init__(self, parameters: dict[str, Any] | None = None, fps: int | None = None,
                  seed: int = 0, alpha: float = 0.15, gamma: float = 0.99):
         data = parameters or {}
-        feature_config = data.get("feature_config", {})
-        if not isinstance(feature_config, dict):
-            raise ValueError("feature_config must be an object")
+        feature_config = _feature_config(data)
         training_config = data.get("training", {})
         prediction = feature_config.get("prediction", training_config.get("prediction", True))
         encoder_fps = fps if fps is not None else feature_config.get("fps", training_config.get("fps", 30))
@@ -244,7 +248,7 @@ class QLearningPolicy:
             return None
         signature = (state["wave"], state["score"], state["lives"], state["player_x"],
                      tuple((a["index"], a["x"], a["y"], a["is_diving"]) for a in state["aliens"]),
-                     tuple((l["x"], l["y"]) for l in state["lasers"]),
+                     tuple((laser["x"], laser["y"]) for laser in state["lasers"]),
                      tuple((a.get("action"), a.get("direction")) for a in state["valid_actions"]))
         if signature == self.signature:
             return None
@@ -258,15 +262,16 @@ class QLearningPolicy:
 
 def load_parameters(path: str | Path) -> dict[str, Any]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or data.get("feature_schema") != FEATURE_SCHEMA or not isinstance(data.get("q_table"), dict):
+    if (not isinstance(data, dict) or data.get("feature_schema") != FEATURE_SCHEMA
+            or not isinstance(data.get("q_table"), dict)):
         raise ValueError("not a compatible tabular Q-learning checkpoint")
     for values in data["q_table"].values():
-        if not isinstance(values, list) or len(values) != 4 or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values):
+        if (not isinstance(values, list) or len(values) != 4
+                or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values)):
             raise ValueError("Q-table rows must contain four finite numbers")
-    feature_config = data.get("feature_config", {})
-    if not isinstance(feature_config, dict):
-        raise ValueError("feature_config must be an object")
-    if not isinstance(feature_config.get("prediction", True), bool):
+    feature_config = _feature_config(data)
+    prediction = feature_config.get("prediction", True)
+    if prediction is not True and prediction is not False:
         raise ValueError("feature_config prediction must be a boolean")
     config_fps = feature_config.get("fps", 30)
     if isinstance(config_fps, bool) or not isinstance(config_fps, int) or config_fps <= 0:
@@ -331,7 +336,8 @@ def run_episode(name: str, seed: int, *, seconds: float = 60.0, fps: int = 30,
             shots += int(action is not None and action["action"] == "shoot")
             game.update(1 / fps)
             following = game.get_state()
-            kills += len(state["aliens"]) if following["wave"] > state["wave"] else max(0, len(state["aliens"]) - len(following["aliens"]))
+            kills += (len(state["aliens"]) if following["wave"] > state["wave"]
+                      else max(0, len(state["aliens"]) - len(following["aliens"])))
             if record_hash:
                 digest.update(_canonical({"step": step, "action": action, "state": following}))
             if writer:
@@ -355,8 +361,10 @@ def run_episode(name: str, seed: int, *, seconds: float = 60.0, fps: int = 30,
 def environment_manifest():
     root = Path(__file__).resolve().parents[1]
     return {"python": platform.python_version(), "platform": platform.platform(),
-            "packages": {name: importlib.metadata.version(name) for name in ("numpy", "websockets", "ai-game-framework")},
-            "source_sha256": {str(path.relative_to(root)).replace("\\", "/"): hashlib.sha256(path.read_bytes()).hexdigest()
+            "packages": {name: importlib.metadata.version(name)
+                         for name in ("numpy", "websockets", "ai-game-framework")},
+            "source_sha256": {str(path.relative_to(root)).replace("\\", "/"):
+                              hashlib.sha256(path.read_bytes()).hexdigest()
                               for path in (root / "server" / "logic.py", Path(__file__).resolve())},
             "protocol": "fresh game; public get_state only; <=1 legal action then update(1/fps) per tick"}
 
@@ -385,14 +393,15 @@ def training_reward(state: dict[str, Any], following: dict[str, Any],
 
 
 def train(*, episodes=1000, train_seeds=None, validation_seeds=None, seconds=60.0, fps=30,
-          seed=42, output="models/reinforcement.json", validate_every=100,
+          seed=42, output: str | Path = "models/reinforcement.json", validate_every=100,
           alpha=0.15, gamma=0.99, shaping_weight=0.8, prediction=True, overwrite=False):
     from server.logic import SpaceInvaders
     train_seeds = list(range(1000)) if train_seeds is None else list(train_seeds)
     validation_seeds = list(range(1000, 1004)) if validation_seeds is None else list(validation_seeds)
     if not train_seeds or not validation_seeds or set(train_seeds) & set(validation_seeds):
         raise ValueError("training and validation seeds must be nonempty and disjoint")
-    if min([seed, *train_seeds, *validation_seeds]) < 0 or episodes < 1 or validate_every < 1 or fps <= 0 or not math.isfinite(seconds) or seconds <= 0:
+    if (min([seed, *train_seeds, *validation_seeds]) < 0 or episodes < 1 or validate_every < 1
+            or fps <= 0 or not math.isfinite(seconds) or seconds <= 0):
         raise ValueError("invalid training settings")
     if len(set(train_seeds)) != len(train_seeds) or len(set(validation_seeds)) != len(validation_seeds):
         raise ValueError("duplicate seeds are not allowed")
@@ -400,7 +409,7 @@ def train(*, episodes=1000, train_seeds=None, validation_seeds=None, seconds=60.
         raise ValueError("alpha must be in (0,1], gamma in [0,1)")
     if not math.isfinite(shaping_weight) or shaping_weight < 0:
         raise ValueError("shaping_weight must be finite and nonnegative")
-    if not isinstance(prediction, bool):
+    if prediction is not True and prediction is not False:
         raise ValueError("prediction must be a boolean")
     output = Path(output)
     if output.exists() and not overwrite:
@@ -415,14 +424,17 @@ def train(*, episodes=1000, train_seeds=None, validation_seeds=None, seconds=60.
                      "shaping_weight": shaping_weight, "prediction": prediction,
                      "epsilon_start": 1.0, "epsilon_end": 0.05, "epsilon_decay_fraction": 0.85,
                      "validation_every": validate_every,
-                     "reward": f"(next_score-score)/10 - 15*lives_lost + {shaping_weight:g}*(gamma*next_potential-potential)",
+                     "reward": (f"(next_score-score)/10 - 15*lives_lost + "
+                                f"{shaping_weight:g}*(gamma*next_potential-potential)"),
                      "potential": "1.5*predicted_current_column_shot_quality + 0.25*min(2,current_clearance)",
                      "terminal_shaping_potential": 0.0, "truncation_bootstrap": True,
                      "actions": ["shoot", "move WEST", "move EAST", "idle"],
                      "features": FEATURE_SCHEMA, "teacher_or_action_shield": False,
                      "feature_config": feature_config,
-                     "ablation_control": "prediction flag changes aim-state features only; defensive clearance and predictive shaping potential remain unchanged",
-                     "course_reference": "Official FAA 2026/2027 programme: Class 13 lists Q-learning; Class 13 slides not in supplied Merged.pdf",
+                     "ablation_control": ("prediction flag changes aim-state features only; defensive clearance "
+                                          "and predictive shaping potential remain unchanged"),
+                     "course_reference": ("Official FAA 2026/2027 programme: Class 13 lists Q-learning; "
+                                          "Class 13 slides not in supplied Merged.pdf"),
                      "course_url": "https://github.com/detiuaveiro/faa#2-topics"}
     manifest = environment_manifest() | configuration
     manifest_path = output.with_suffix(".manifest.json")
@@ -486,7 +498,8 @@ def train(*, episodes=1000, train_seeds=None, validation_seeds=None, seconds=60.
                 validation = _evaluate_model({"q_table": policy.table(), "feature_config": feature_config},
                                              validation_seeds, seconds, fps)
                 validation_episodes += len(validation_seeds)
-                selected = (validation["mean"], -validation["lives_lost"], validation["waves"]) > (best["mean"], -best["lives_lost"], best["waves"])
+                selected = ((validation["mean"], -validation["lives_lost"], validation["waves"])
+                            > (best["mean"], -best["lives_lost"], best["waves"]))
                 if selected:
                     best, best_table, selected_episode = validation, policy.table(), episode
                 writer.writerow({"episode": episode, "environment_steps": total_steps,
@@ -603,7 +616,9 @@ def main(argv=None):
             if path.exists() and not args.overwrite:
                 raise FileExistsError(path)
             manifest = environment_manifest() | {"game_seeds": args.seeds, "fps": args.fps, "seconds": args.seconds,
-                                                   "checkpoint": str(args.params), "checkpoint_sha256": hashlib.sha256(args.params.read_bytes()).hexdigest()}
+                                                   "checkpoint": str(args.params),
+                                                   "checkpoint_sha256":
+                                                       hashlib.sha256(args.params.read_bytes()).hexdigest()}
             (args.output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
             rows = []
             with path.open("w", newline="", encoding="utf-8") as stream:
@@ -619,7 +634,8 @@ def main(argv=None):
             metrics = {}
             for metric in ("score", "waves_cleared", "lives_lost"):
                 values = [row[metric] for row in rows]
-                metrics[metric] = {"mean": statistics.mean(values), "std": statistics.stdev(values) if len(values) > 1 else 0.0}
+                metrics[metric] = {"mean": statistics.mean(values),
+                                   "std": statistics.stdev(values) if len(values) > 1 else 0.0}
             (args.output / "summary.json").write_text(json.dumps(metrics, indent=2) + "\n")
     except (OSError, ValueError, TypeError) as exc:
         parser.error(str(exc))
