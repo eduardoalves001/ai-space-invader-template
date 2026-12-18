@@ -83,7 +83,7 @@ make cem SEED=17 FPS=30 PORT=8765 DELAY=1
 make cem PYTHON=python
 ```
 
-Para usar o visualizador original no navegador, manter `PORT=8765`: a sua ligação WebSocket está fixada nessa porta. Alterar `PORT` configura o servidor e o agente, mas não atualiza o visualizador; ver [Issues do template](#issues-do-template).
+Para usar o visualizador original no navegador, manter `PORT=8765`: a sua ligação WebSocket está fixada nessa porta. Alterar `PORT` configura o servidor e o agente, mas não atualiza o visualizador.
 
 ### Servidor e agentes separados
 
@@ -461,15 +461,3 @@ As ablações ajudam a avaliar escolhas concretas, embora três treinos por cond
 - Latência e entrega de observações no jogo live diferentes da avaliação com passo fixo.
 
 Os próximos passos são aumentar o número de treinos, testar a discretização e a descrição de perigo, estudar gamma e confirmar as hipóteses com novas seeds reservadas.
-
-## Issues do template
-
-**Porta fixa no visualizador.** O servidor aceita `--port`, mas `server/viewer/script.js` cria `GameClient(8765)`. Assim, mudar a porta do servidor não muda a porta WebSocket usada pelo navegador.
-
-Para reproduzir, com a porta 8765 livre e o ambiente virtual ativado:
-
-1. Iniciar `python -m server.server --seed 7 --port 8766`.
-2. Noutro terminal, ligar `python -m agents.cem_agent live --params models/current.json --uri ws://localhost:8766/ws`.
-3. Abrir `http://localhost:8766/`. A página é servida nessa porta, mas tenta ligar o WebSocket a `ws://localhost:8765/ws`, em vez de acompanhar o servidor da porta 8766.
-
-Os agentes podem comunicar com o servidor na porta alternativa; a limitação afeta o visualizador. As execuções documentadas com navegador usam a porta 8765. O código original do jogo e do visualizador foi mantido.
