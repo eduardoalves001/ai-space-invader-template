@@ -10,7 +10,7 @@ O jogo usa o `ai-game-framework` e o servidor e visualizador do [template da dis
 | ------ | ------------- | ------------------ |
 | 104179 | Eduardo Alves | eduardoalves@ua.pt |
 
-- **Curso:** Master's in Computers and Telematics Engineering
+- **Curso:** Mestrado em Engenharia de Computadores e Telemática
 - **Unidade curricular:** FAA
 - **Ano letivo:** 2026/2027
 - **Data:** 17 de dezembro de 2026
