@@ -138,7 +138,7 @@ As regras do template são:
 
 | Método             | Agente, treino e avaliação      | Gráficos                        | Modelo usado pelo Make      |
 | ------------------ | ------------------------------- | ------------------------------- | --------------------------- |
-| CEM                | `agents/cem_agent.py`           | `agents/plots.py`               | `models/current.json`       |
+| CEM                | `agents/cem_agent.py`           | `agents/cem_plots.py`           | `models/current.json`       |
 | Algoritmo genético | `agents/evolutionary_agent.py`  | `agents/evolutionary_plots.py`  | `models/evolutionary.json`  |
 | Q-learning         | `agents/reinforcement_agent.py` | `agents/reinforcement_plots.py` | `models/reinforcement.json` |
 
@@ -424,10 +424,10 @@ O estudo aceita `--stage train`, `evaluate`, `analyze` ou `all`, por omissão. O
 Os três scripts de gráficos leem os CSVs e históricos existentes:
 
 ```text
-python -m agents.plots --results results/comparison/episodes.csv --history models/current.history.csv --output results/comparison/figures
+python -m agents.cem_plots --results results/comparison/episodes.csv --history models/current.history.csv --output results/comparison/figures
 python -m agents.evolutionary_plots --history models/evolutionary.history.csv --output results/evolutionary/figures
 python -m agents.reinforcement_plots --history models/reinforcement.history.csv --trace results/comparison/traces/reinforcement_4000.csv --output results/reinforcement/figures
-python -m agents.plots --study results/extended --output results/extended/figures
+python -m agents.cem_plots --study results/extended --output results/extended/figures
 python -m agents.evolutionary_plots --study results/extended --output results/extended/figures
 python -m agents.reinforcement_plots --study results/extended --output results/extended/figures
 ```

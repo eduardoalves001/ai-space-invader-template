@@ -5,7 +5,7 @@ Run from the repository root:
     python -m agents.cem_agent train --help
     python -m agents.cem_agent evaluate --help
 
-Plotting is kept separately in agents.plots. The professor's game is unchanged.
+Plotting is kept separately in agents.cem_plots. The professor's game is unchanged.
 """
 
 from __future__ import annotations

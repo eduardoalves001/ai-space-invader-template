@@ -1,7 +1,7 @@
 """Create static evaluation, optimization, and gameplay figures from raw CSV files.
 
 Example:
-    python -m agents.plots --results results/evaluation/episodes.csv \
+    python -m agents.cem_plots --results results/evaluation/episodes.csv \
         --history models/optimized.history.csv --output results/figures
 
 Matplotlib is optional: install it with ``pip install -e ".[evaluation]"``.
