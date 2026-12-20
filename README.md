@@ -438,7 +438,7 @@ python -m unittest discover -s tests
 
 A suíte verifica ações legais, operadores genéticos, atualizações de Q-learning, estados terminais e truncados, modelos congelados, separação de seeds, estatísticas e ciclo de vida do launcher.
 
-Na revisão atual, em Windows com CPython 3.11.3, **85 testes passaram**. A validação anterior em Ubuntu 20.04, através de WSL, com CPython 3.11.18, teve **77 testes aprovados e dois testes específicos de Windows ignorados**. Nessa validação anterior, os três comandos Make foram executados com agentes reais em ambos os sistemas, incluindo paragem e libertação das portas.
+Na revisão atual, em Windows com CPython 3.11.3, **85 testes passaram**. A validação anterior em Ubuntu 20.04, através de WSL, com CPython 3.11.18, teve **77 testes aprovados**. Nessa validação anterior, os três comandos Make foram executados com agentes reais em ambos os sistemas, incluindo paragem e libertação das portas.
 
 Os hashes de estados com números de vírgula flutuante podem diferir entre plataformas. A regressão compara a política atual com a fonte arquivada no mesmo ambiente e verifica também as métricas guardadas.
 
