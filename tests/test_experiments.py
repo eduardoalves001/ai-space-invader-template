@@ -7,10 +7,12 @@ import json
 import logging
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from collections.abc import Sequence
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
+from agents import cem_agent, evolutionary_agent
 from agents.cem_agent import DummyPolicy, PolicyParameters, main, optimize, parse_seeds, run_episode
 from agents.dummy_agent import DummyAgent
 
@@ -138,6 +140,127 @@ class TestAgentCLI(unittest.TestCase):
             self.assertIn("agents/cem_agent.py", manifest["source_sha256"])
             summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
             self.assertEqual(summary["scripted"]["episodes"], 1)
+
+
+class TestEvaluationSeedSplits(unittest.TestCase):
+    modules = (cem_agent, evolutionary_agent)
+    trained_agents = ("optimized", "no_prediction", "no_dodge")
+
+    @staticmethod
+    def arguments(checkpoint: Path, output: Path, agents: Sequence[str], seeds: str = "2000") -> list[str]:
+        return ["evaluate", "--agents", *agents, "--params", str(checkpoint), "--seeds", seeds,
+                "--seconds", "0.1", "--output", str(output)]
+
+    def assert_rejected_before_writing(self, module, checkpoint, output, agents, seeds, message):
+        errors = io.StringIO()
+        with (
+            redirect_stderr(errors), redirect_stdout(io.StringIO()),
+            patch.object(module, "run_episode") as run,
+            self.assertRaises(SystemExit) as failure,
+        ):
+            module.main(self.arguments(checkpoint, output, agents, seeds))
+        self.assertEqual(failure.exception.code, 2)
+        self.assertIn(message, errors.getvalue())
+        self.assertFalse(output.exists())
+        run.assert_not_called()
+
+    def test_trained_variants_reject_training_and_validation_overlap(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "checkpoint.json"
+            for module in self.modules:
+                checkpoint.write_text(json.dumps({"parameters": module.PolicyParameters().to_dict(),
+                                                  "training": {"train_seeds": [0, 1],
+                                                               "validation_seeds": [1000]}}), encoding="utf-8")
+                for agent in self.trained_agents:
+                    for seed in (0, 1000):
+                        with self.subTest(module=module.__name__, agent=agent, seed=seed):
+                            output = root / f"{module.__name__}_{agent}_{seed}"
+                            self.assert_rejected_before_writing(
+                                module, checkpoint, output, [agent], f"{seed},2000", "overlap"
+                            )
+
+    def test_mixed_baseline_and_trained_evaluation_rejects_overlap(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "checkpoint.json"
+            for module in self.modules:
+                with self.subTest(module=module.__name__):
+                    checkpoint.write_text(json.dumps({"parameters": module.PolicyParameters().to_dict(),
+                                                      "training": {"train_seeds": [0],
+                                                                   "validation_seeds": [1000]}}), encoding="utf-8")
+                    self.assert_rejected_before_writing(
+                        module, checkpoint, root / module.__name__, ["scripted", "optimized"], "0", "overlap"
+                    )
+
+    def test_disjoint_checkpoint_evaluation_succeeds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "checkpoint.json"
+            for module in self.modules:
+                with self.subTest(module=module.__name__):
+                    checkpoint.write_text(json.dumps({"parameters": module.PolicyParameters().to_dict(),
+                                                      "training": {"train_seeds": [0],
+                                                                   "validation_seeds": [1000]}}), encoding="utf-8")
+                    output = root / module.__name__
+                    with redirect_stdout(io.StringIO()):
+                        module.main(self.arguments(checkpoint, output, self.trained_agents))
+                    with (output / "episodes.csv").open(newline="", encoding="utf-8") as stream:
+                        rows = list(csv.DictReader(stream))
+                    self.assertEqual({row["agent"] for row in rows}, set(self.trained_agents))
+                    self.assertEqual({row["game_seed"] for row in rows}, {"2000"})
+                    self.assertTrue((output / "summary.json").is_file())
+
+    def test_parameter_files_without_training_metadata_remain_supported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "parameters.json"
+            for module in self.modules:
+                parameters = module.PolicyParameters().to_dict()
+                for index, payload in enumerate((parameters, {"parameters": parameters}, {"params": parameters})):
+                    with self.subTest(module=module.__name__, format=index):
+                        checkpoint.write_text(json.dumps(payload), encoding="utf-8")
+                        output = root / f"{module.__name__}_{index}"
+                        with redirect_stdout(io.StringIO()):
+                            module.main(self.arguments(checkpoint, output, self.trained_agents, "0"))
+                        with (output / "episodes.csv").open(newline="", encoding="utf-8") as stream:
+                            rows = list(csv.DictReader(stream))
+                        self.assertEqual({row["agent"] for row in rows}, set(self.trained_agents))
+
+    def test_baselines_ignore_unused_checkpoint_seed_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "checkpoint.json"
+            agents = ["dummy", "scripted", "predictive"]
+            for module in self.modules:
+                with self.subTest(module=module.__name__):
+                    checkpoint.write_text(json.dumps({"parameters": module.PolicyParameters().to_dict(),
+                                                      "training": {"train_seeds": [0],
+                                                                   "validation_seeds": [1000]}}), encoding="utf-8")
+                    output = root / module.__name__
+                    with redirect_stdout(io.StringIO()):
+                        module.main(self.arguments(checkpoint, output, agents, "0"))
+                    with (output / "episodes.csv").open(newline="", encoding="utf-8") as stream:
+                        rows = list(csv.DictReader(stream))
+                    self.assertEqual({row["agent"] for row in rows}, set(agents))
+
+    def test_malformed_training_seed_metadata_fails_before_writing(self):
+        malformed = [None, [], "invalid", {}, {"train_seeds": [0]}, {"validation_seeds": [1000]}]
+        for field in ("train_seeds", "validation_seeds"):
+            for value in (None, "0", [], [True], [-1], [0.0], [[0]], [0, 0]):
+                malformed.append({"train_seeds": [0], "validation_seeds": [1000], field: value})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "checkpoint.json"
+            for module in self.modules:
+                for index, training in enumerate(malformed):
+                    with self.subTest(module=module.__name__, case=index):
+                        checkpoint.write_text(json.dumps({"parameters": module.PolicyParameters().to_dict(),
+                                                          "training": training}), encoding="utf-8")
+                        self.assert_rejected_before_writing(
+                            module, checkpoint, root / f"{module.__name__}_{index}",
+                            ["optimized"], "2000", "checkpoint training"
+                        )
 
 
 if __name__ == "__main__":

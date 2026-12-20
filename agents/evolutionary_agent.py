@@ -903,15 +903,42 @@ def optimize(*, generations: int = 4, population: int = 8, train_seeds: list[int
 
 # Command-line interface
 
+def _check_evaluation_seeds(path: Path, seeds: list[int]) -> None:
+    """Keep trained checkpoints separate from their training and validation games."""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if "training" not in payload:
+        return
+    training = payload["training"]
+    is_training_object = isinstance(training, dict)
+    if not is_training_object:
+        raise ValueError("checkpoint training metadata must be a JSON object")
+    used_seeds: set[int] = set()
+    for field in ("train_seeds", "validation_seeds"):
+        recorded = training.get(field)
+        error = f"checkpoint training.{field} must be a nonempty list of unique nonnegative integer seeds"
+        if not isinstance(recorded, list) or not recorded:
+            raise ValueError(error)
+        if (any(not isinstance(seed, int) or isinstance(seed, bool) or seed < 0 for seed in recorded)
+                or len(set(recorded)) != len(recorded)):
+            raise ValueError(error)
+        used_seeds.update(recorded)
+    overlap = used_seeds & set(seeds)
+    if overlap:
+        raise ValueError(f"evaluation seeds overlap training/validation: {sorted(overlap)}")
+
+
 def _evaluate(args: argparse.Namespace) -> None:
     if len(args.agents) != len(set(args.agents)):
         raise ValueError("each agent must be listed once")
     if args.agent_seed < 0 or args.fps <= 0 or not math.isfinite(args.seconds) or args.seconds <= 0:
         raise ValueError("agent-seed must be nonnegative; fps and seconds must be positive")
-    if any(name in args.agents for name in ("optimized", "no_prediction", "no_dodge")) and args.params is None:
+    uses_parameters = any(name in args.agents for name in ("optimized", "no_prediction", "no_dodge"))
+    if uses_parameters and args.params is None:
         raise ValueError("--params is required for optimized and ablation agents")
     try:
         parameters = load_parameters(args.params) if args.params else None
+        if uses_parameters and args.params is not None:
+            _check_evaluation_seeds(args.params, args.seeds)
     except (OSError, ValueError, TypeError) as exc:
         raise ValueError(str(exc))
     args.output.mkdir(parents=True, exist_ok=True)

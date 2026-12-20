@@ -22,8 +22,6 @@ O jogo usa o `ai-game-framework` e o servidor e visualizador do [template da dis
 
 O ambiente de referência é **CPython 3.11**. As versões fixadas em `requirements-evaluation.txt`, incluindo NumPy 2.4.6, websockets 17.4 e Matplotlib 3.11.2, exigem Python **3.11 ou superior**; Python 3.10 não consegue instalar este conjunto de dependências.
 
-O `pyproject.toml` mantém a declaração `>=3.10` do template, mas isso não garante compatibilidade com as dependências atuais. As instruções e as validações deste projeto usam Python 3.11.
-
 ### Windows — PowerShell
 
 Na pasta do projeto:
@@ -87,7 +85,7 @@ Para usar o visualizador original no navegador, manter `PORT=8765`: a sua ligaç
 
 ### Servidor e agentes separados
 
-Os comandos seguintes funcionam nos dois sistemas. Ativar o ambiente virtual em **ambos os terminais**, na raiz do projeto. Iniciar o servidor no primeiro:
+Os comandos do servidor e dos três agentes automáticos funcionam nos dois sistemas. Ativar o ambiente virtual em **ambos os terminais**, na raiz do projeto. Iniciar o servidor no primeiro:
 
 ```text
 python -m server.server --seed 7 --fps 30
@@ -108,7 +106,7 @@ python -m agents.dummy_agent --seed 7 --uri ws://localhost:8765/ws
 python -m agents.manual_agent
 ```
 
-O agente manual usa A/D e espaço. As opções do servidor são:
+Em terminais com `termios`, o agente manual usa A/D e espaço. No Windows, A/D seguidos de Enter permitem mover o jogador e Q seguido de Enter termina a sessão. As opções do servidor são:
 
 | Opção          | Valor por omissão | Descrição                             |
 | -------------- | ----------------- | ------------------------------------- |
@@ -161,7 +159,7 @@ flowchart LR
     O[Observação pública] --> P[Previsão e avaliação de perigo]
     P --> C[Controlador com parâmetros CEM]
     P --> G[Controlador com parâmetros GA]
-    O --> S[Estado compacto]
+    O --> S[Estado compacto com previsão e perigo]
     S --> Q[Tabela Q]
     C --> A[Ação legal ou esperar]
     G --> A
@@ -172,7 +170,7 @@ flowchart LR
     R --> Q
 ```
 
-_Figura 1. CEM e GA ajustam o mesmo controlador preditivo. Q-learning aprende valores das ações. A recompensa só atualiza a tabela durante o treino._
+_Figura 1. CEM e GA ajustam o mesmo controlador preditivo. O encoder do Q-learning prepara um estado compacto com previsões de mira e informação de perigo. A política aprende valores das ações, e a recompensa atualiza a tabela durante o treino._
 
 ### CEM e algoritmo genético
 
@@ -190,7 +188,7 @@ O controlador prevê onde um laser poderá intercetar um alien, dá prioridade a
 | `shoot_threshold` | 0,20–0,85 | Qualidade mínima para disparar               |
 | `shot_bias`       | 0–0,60    | Preferência por aproveitar um tiro           |
 
-As coordenadas são normalizadas para [0,1]. Ambos partem dos parâmetros padrão, com dispersão inicial de 0,25.
+Os vetores dos nove parâmetros de pesquisa são normalizados para [0,1] durante a otimização. Ambos partem dos parâmetros padrão, com dispersão inicial de 0,25.
 
 O **CEM** amostra candidatos de uma distribuição gaussiana e atualiza-a com os melhores 25%. A suavização é 0,6 e o desvio mínimo é 0,025. O **GA** usa torneios de tamanho 3, crossover BLX-alpha de 0,5, mutação gaussiana por gene com probabilidade 1/9 e desvio de 10% do intervalo, e elitismo de dois indivíduos.
 
@@ -200,7 +198,7 @@ Esta comparação mantém a arquitetura, o espaço de pesquisa e o orçamento de
 
 ### Q-learning
 
-A política escolhe diretamente entre as quatro ações. O estado tabular representa qualidades previstas de tiro à esquerda, na coluna atual e à direita, direção do alvo, bordas e cobertura por lasers. Em perigo, usa uma descrição compacta da segurança e do mergulho. Os cálculos usam a dinâmica conhecida e o histórico público; a ação continua a ser escolhida pela tabela Q.
+A política escolhe diretamente entre as quatro ações. O estado tabular representa qualidades previstas de tiro à esquerda, na coluna atual e à direita, direção do alvo, bordas e cobertura por lasers. Em perigo, usa uma descrição compacta da segurança e do mergulho. Os cálculos usam a dinâmica conhecida e o histórico público. Na escolha gulosa, seleciona a ação legal de maior valor Q. Nos estados ainda sem entrada na tabela, usa a primeira ação legal na ordem disparar, oeste, este, esperar, equivalente ao desempate entre valores Q iniciais iguais.
 
 A atualização é:
 
@@ -259,25 +257,25 @@ Dados: [episódios](results/comparison/episodes.csv), [resumo](results/compariso
 
 ![Treino CEM](results/comparison/figures/learning_curve.png)
 
-_Figura 3. Treino CEM selecionado, seed 43. O eixo horizontal conta episódios avaliados, incluindo validação. A geração 2 fornece o modelo escolhido; uma média de treino posterior mais alta não basta para o substituir._
+_Figura 3. Treino CEM selecionado, seed 43. O eixo horizontal conta episódios avaliados, incluindo validação. As zonas sombreadas representam média ± desvio padrão amostral entre jogos. A geração 2 fornece o modelo escolhido, mesmo havendo uma média de treino posterior mais alta._
 
 ![Treino GA](results/evolutionary/figures/learning_curve.png)
 
-_Figura 4. Treino GA selecionado, seed 44. Com o mesmo orçamento de avaliações do CEM, a geração 3 dá a melhor validação._
+_Figura 4. Treino GA selecionado, seed 44. As zonas sombreadas representam média ± desvio padrão amostral entre jogos. Com o mesmo orçamento de avaliações do CEM, a geração 3 dá a melhor validação._
 
 ![Treino Q-learning](results/reinforcement/figures/learning_curve.png)
 
-_Figura 5. Treino Q-learning selecionado, seed 44. Os painéis distinguem pontuação do jogo, retorno com shaping e exploração. A validação oscila ao longo do treino, apesar da melhoria da pontuação média._
+_Figura 5. Treino Q-learning selecionado, seed 44. Os painéis mostram a pontuação do jogo, a soma não descontada das recompensas por episódio e epsilon. As estatísticas de treino resumem blocos de 100 episódios entre validações. As zonas sombreadas representam média ± desvio padrão amostral dos episódios de treino e dos jogos de validação, respetivamente. Os valores de treino no ponto inicial correspondem à inicialização. A validação oscila ao longo do treino, apesar da melhoria da pontuação média._
 
 ![Diagnóstico Q-learning](results/reinforcement/figures/episode_diagnostic.png)
 
-_Figura 6. Episódio completo na primeira seed de teste, 4000: 810 pontos, quatro ondas concluídas e uma vida. As colisões aos 39,93 e 45,30 segundos causam rollback da pontuação._
+_Figura 6. Episódio completo na primeira seed de teste, 4000: 810 pontos, quatro ondas concluídas e uma vida restante. As colisões aos 39,93 e 45,30 segundos causam rollback da pontuação._
 
 As curvas mostram por que a seleção usa validação em vez do último modelo treinado. O diagnóstico mostra que o RL consegue progredir, mas ainda falha defensivamente. A representação compacta e a escolha aprendida das ações são diferenças importantes face ao controlador preditivo.
 
 ## Experiências complementares
 
-O [protocolo](results/extended/protocol.json) foi registado antes dos novos treinos e testes. Usa **30 novas seeds, 5000–5029**, para estudar três perguntas:
+O estudo segue o [protocolo](results/extended/protocol.json), que define as condições, seeds e orçamento das experiências complementares. Usa **30 novas seeds, 5000–5029**, para estudar três perguntas:
 
 | Pergunta                                   | Avaliação                                          | Episódios |
 | ------------------------------------------ | -------------------------------------------------- | --------: |
@@ -371,7 +369,7 @@ _Figura 10. Médias das três réplicas por condição e desvio entre jogos de c
 
 O bootstrap cruza separadamente seeds de treino e de jogo, mantendo os pares entre condições. São quatro contrastes exploratórios, sem correção para comparações múltiplas, e todos os intervalos incluem zero.
 
-Alpha 0,05 tem a maior média e menor dispersão observada entre treinos, mas melhora duas réplicas e piora a terceira face a 0,15. Retirar o shaping reduz a pontuação média e aumenta a fração de jogos que atinge o limite. Estes resultados mostram efeitos diferentes conforme a métrica e a réplica; não estabelecem uma taxa ótima ou a necessidade do shaping.
+Alpha 0,05 tem a maior média e menor dispersão observada entre treinos, mas melhora duas réplicas e piora a terceira face a 0,15. Nas réplicas observadas, a condição sem shaping tem menor pontuação média e maior fração de jogos que atinge o limite. Estes resultados mostram efeitos diferentes conforme a métrica e a réplica; não estabelecem uma taxa ótima ou a necessidade do shaping.
 
 A referência RL desta fase tem média 820,11, diferente dos 765,44 da tabela de réplicas originais. A validação mudou de seeds e tamanho e selecionou episódios 700/400/1000, em vez de 500/600/1000. Por isso, as ablações são comparadas com a nova referência completa, e não com os modelos antigos.
 
@@ -405,7 +403,7 @@ python -m agents.reinforcement_agent train --episodes 1000 --train-seeds 0:1000 
 
 Repetir com seeds 43 e 44 para obter as outras réplicas, alterando também `--output` para nomes terminados em `seed43.json` e `seed44.json`. Os ficheiros `models/current_selection.json`, `models/evolutionary_selection.json` e `models/reinforcement_selection.json` registam a seleção publicada pela validação. Cada treino produz o JSON do modelo, um `.history.csv` e um `.manifest.json`.
 
-Para manter a separação entre treino e teste, usar a comparação conjunta abaixo com os checkpoints completos: este comando rejeita sobreposição de seeds com o treino ou a validação. Os comandos individuais `evaluate` de CEM e GA não fazem essa verificação.
+Usar checkpoints completos para a verificação automática da separação entre treino, validação e teste. O comando `compare` e os comandos `evaluate` de CEM e GA verificam as seeds de treino e de validação guardadas nos checkpoints ao avaliar políticas treinadas. Com ficheiros que contêm apenas os parâmetros da política, a separação das seeds deve ser assegurada pelo utilizador.
 
 Para repetir o teste com os modelos publicados:
 
@@ -440,13 +438,13 @@ python -m unittest discover -s tests
 
 A suíte verifica ações legais, operadores genéticos, atualizações de Q-learning, estados terminais e truncados, modelos congelados, separação de seeds, estatísticas e ciclo de vida do launcher.
 
-Validação em Windows com CPython 3.11.3: **79 testes passaram**. Em Ubuntu 20.04, através de WSL, com CPython 3.11.18: **77 passaram e dois testes específicos de Windows foram ignorados**. Os três comandos Make foram executados com agentes reais em ambos os sistemas, incluindo paragem e libertação das portas.
+Na revisão atual, em Windows com CPython 3.11.3, **85 testes passaram**. A validação anterior em Ubuntu 20.04, através de WSL, com CPython 3.11.18, teve **77 testes aprovados e dois testes específicos de Windows ignorados**. Nessa validação anterior, os três comandos Make foram executados com agentes reais em ambos os sistemas, incluindo paragem e libertação das portas.
 
 Os hashes de estados com números de vírgula flutuante podem diferir entre plataformas. A regressão compara a política atual com a fonte arquivada no mesmo ambiente e verifica também as métricas guardadas.
 
 Oito trajetórias da comparação principal e oito do estudo complementar foram repetidas com os mesmos hashes e métricas. Os registos estão em [compatibility.json](results/extended/compatibility.json) e [verification.json](results/extended/verification.json). As estatísticas foram recalculadas e os hashes dos 24 modelos avaliados foram verificados.
 
-O CEM foi renomeado de `agent.py` para `cem_agent.py`. Os manifestos históricos conservam o caminho e o hash da fonte usada em cada execução; as fontes estão arquivadas em [comparação principal](results/comparison/source_archive.json) e [estudo complementar](results/extended/source_archive.json).
+O CEM foi renomeado de `agent.py` para `cem_agent.py`. Os manifestos da comparação principal e do estudo complementar conservam os caminhos e hashes das fontes usadas em cada execução. Essas fontes estão arquivadas em [comparação principal](results/comparison/source_archive.json) e [estudo complementar](results/extended/source_archive.json).
 
 ## Conclusões e limites
 

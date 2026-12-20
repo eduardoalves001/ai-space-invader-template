@@ -3,7 +3,7 @@ name = "ai-space-invader-template"
 version = "0.4.0"
 description = "Space Invaders for Agent training"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "ai-game-framework>=1.3.0",
     "numpy>=2.4.6",
