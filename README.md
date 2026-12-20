@@ -106,7 +106,7 @@ python -m agents.dummy_agent --seed 7 --uri ws://localhost:8765/ws
 python -m agents.manual_agent
 ```
 
-Em terminais com `termios`, o agente manual usa A/D e espaço. No Windows, A/D seguidos de Enter permitem mover o jogador. Para terminar o agente manual, usar Ctrl+C. As opções do servidor são:
+Em terminais com `termios`, o agente manual usa A/D e espaço. No Windows, A/D seguidos de Enter permitem mover o jogador. As opções do servidor são:
 
 | Opção          | Valor por omissão | Descrição                             |
 | -------------- | ----------------- | ------------------------------------- |
